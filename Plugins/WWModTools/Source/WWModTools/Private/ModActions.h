@@ -57,6 +57,9 @@ namespace ModActions
 
 	void CookAndInstallMod(const FString& ModName);
 
+	// Cooks and installs a mod synchronously without UI. Returns false with OutError on failure.
+	bool CookAndInstallModSync(const FString& ModName, FString& OutError);
+
 	void InstallMod(const FString& ModName);
 
 	void UninstallMod(const FString& ModName);
