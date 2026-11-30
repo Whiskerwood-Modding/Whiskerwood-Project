@@ -13,6 +13,9 @@ set "UE4SS_PROXY_PATH=%INSTALL_DIR%\Whiskerwood\Binaries\Win64\%UE4SS_PROXY_NAME
 set "UE4SS_DISABLED=0"
 set "ENGINE_VERSION=GAME_UE5_8"
 
+rem Make the export tools ignore regional settings.
+set "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1"
+
 echo Starting Whiskerwood automation script...
 echo.
 

@@ -153,9 +153,12 @@ echo
 
 # Run a command inside the game's container, with the game's wine and prefix.
 inject() {
+  # Make the export tools ignore regional settings.
+  local dotnet_env=(DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1)
+
   "$LAUNCH_CLIENT" --bus-name="$BUS" -- env \
     WINEPREFIX="$WINEPREFIX_DIR" PATH="$PROTON/files/bin:/usr/bin:/bin" \
-    WINEFSYNC=1 WINELOADERNOEXEC=1 WINEDEBUG=-all "$@"
+    WINEFSYNC=1 WINELOADERNOEXEC=1 WINEDEBUG=-all "${dotnet_env[@]}" "$@"
 }
 
 # Wait for the game's process and read its Windows pid.
