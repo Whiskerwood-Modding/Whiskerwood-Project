@@ -73430,6 +73430,7 @@ struct FNauticalPlan {
     ANauticalStructure* otherStructure;
     bool isOtherLocationValid;
     FVector otherLocation;
+    FVector aimLocation;
     ENauticalAction actionGoal;
     bool isAutoPlan;
     double workStartPeriod;
@@ -96159,6 +96160,7 @@ struct FRouteBuilderGraphConfig {
 struct FRouteBuilderPieceOption {
     FName Key;
     float Bias;
+    bool bFollowOnly;
 };
 
 struct FRouteBuilderPieceOptions {
