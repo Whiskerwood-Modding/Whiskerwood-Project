@@ -1,1 +1,3 @@
 *.jmap diff=json
+Automation/AssetSnapshot.txt text eol=crlf
+Automation/DataTableIndex.json text eol=crlf
