@@ -40,6 +40,12 @@ static void ShowNotification(const FString& Message, bool bSuccess)
 	FSlateNotificationManager::Get().AddNotification(Info);
 }
 
+static FString GetCookedPaksDir()
+{
+	return FPaths::ConvertRelativePathToFull(FPaths::ProjectDir())
+		/ TEXT("Windows/Whiskerwood/Content/Paks");
+}
+
 static int32 FindNextChunkId()
 {
 	TSet<int32> Used;
@@ -88,8 +94,7 @@ static int32 FindNextChunkId()
 
 	// Anything already present in the cook output
 	{
-		const FString PaksDir = FPaths::ConvertRelativePathToFull(FPaths::ProjectDir())
-			/ TEXT("Windows/Whiskerwood/Content/Paks");
+		const FString PaksDir = GetCookedPaksDir();
 		TArray<FString> PakFiles;
 		IFileManager::Get().FindFiles(PakFiles, *(PaksDir / TEXT("pakchunk*-Windows.pak")), true, false);
 		for (const FString& File : PakFiles)
@@ -293,25 +298,73 @@ static bool PromptForModDetails(const FString& ModName, FModInfo& InOutInfo)
 	return true;
 }
 
-bool ModActions::EnsureModInfo(const FString& ModName, FModInfo& OutInfo)
+static bool LoadExistingModInfo(const FString& ModName, FModInfo& OutInfo)
 {
-	bool bFound = LoadModInfo(ModName, OutInfo);
+	if (ModActions::LoadModInfo(ModName, OutInfo))
+	{
+		return true;
+	}
 
 	// Mods made before this plugin existed have no project side .uplugin, but may have been installed by hand already
-	if (!bFound)
+	const FString ModsRoot = ModActions::GetModsInstallRoot();
+	if (!ModsRoot.IsEmpty())
 	{
-		const FString ModsRoot = GetModsInstallRoot();
-		if (!ModsRoot.IsEmpty())
+		const FString InstalledPath = ModsRoot / ModName / (ModName + TEXT(".uplugin"));
+		if (ReadModInfoFromFile(InstalledPath, ModName, OutInfo))
 		{
-			const FString InstalledPath = ModsRoot / ModName / (ModName + TEXT(".uplugin"));
-			if (ReadModInfoFromFile(InstalledPath, ModName, OutInfo))
-			{
-				UE_LOG(LogWWModTools, Display, TEXT("Adopted existing %s into the project"), *InstalledPath);
-				bFound = true;
-			}
+			UE_LOG(LogWWModTools, Display, TEXT("Adopted existing %s into the project"), *InstalledPath);
+			return true;
 		}
 	}
 
+	return false;
+}
+
+static bool RefreshModInfo(FModInfo& InOutInfo)
+{
+	FModInfo Normalised = InOutInfo;
+	ModActions::ApplyFieldDefaults(Normalised);
+	if (Normalised.Values.OrderIndependentCompareEqual(InOutInfo.Values)
+		&& FPaths::FileExists(ModActions::GetSourceUPluginPath(InOutInfo.FolderName)))
+	{
+		return true;
+	}
+
+	InOutInfo = MoveTemp(Normalised);
+	return ModActions::SaveModInfo(InOutInfo);
+}
+
+static bool ValidateModInfo(const FString& ModName, FString& OutError)
+{
+	FModInfo Info;
+	if (!LoadExistingModInfo(ModName, Info))
+	{
+		OutError = FString::Printf(
+			TEXT("No mod details recorded for '%s' (%s). Create the mod or set its details in the editor first"),
+			*ModName, *ModActions::GetSourceUPluginPath(ModName));
+		return false;
+	}
+
+	if (ModActions::NeedsDetailsPrompt(Info))
+	{
+		OutError = FString::Printf(
+			TEXT("'%s' is missing some mod details. Set them with Update Mod Details in the editor first"),
+			*ModName);
+		return false;
+	}
+
+	if (!RefreshModInfo(Info))
+	{
+		OutError = FString::Printf(TEXT("Failed to update %s"), *ModActions::GetSourceUPluginPath(ModName));
+		return false;
+	}
+
+	return true;
+}
+
+bool ModActions::EnsureModInfo(const FString& ModName, FModInfo& OutInfo)
+{
+	const bool bFound = LoadExistingModInfo(ModName, OutInfo);
 	if (!bFound)
 	{
 		OutInfo = FModInfo();
@@ -325,16 +378,7 @@ bool ModActions::EnsureModInfo(const FString& ModName, FModInfo& OutInfo)
 	}
 
 	// Nothing to ask for, but the file may still need the owned fields refreshing, such as after an engine upgrade
-	FModInfo Normalised = OutInfo;
-	ApplyFieldDefaults(Normalised);
-	if (Normalised.Values.OrderIndependentCompareEqual(OutInfo.Values)
-		&& FPaths::FileExists(GetSourceUPluginPath(ModName)))
-	{
-		return true;
-	}
-
-	OutInfo = Normalised;
-	return SaveModInfo(OutInfo);
+	return RefreshModInfo(OutInfo);
 }
 
 void ModActions::GetModFolderNames(TArray<FString>& OutModNames)
@@ -446,9 +490,16 @@ static int32 GetChunkIdForMod(const FString& ModName)
 	IAssetRegistry& AR =
 		FModuleManager::LoadModuleChecked<FAssetRegistryModule>(TEXT("AssetRegistry")).Get();
 
-	const FString PALPath = FString::Printf(
-		TEXT("/Game/Mods/%s/PAL_%s.PAL_%s"), *ModName, *ModName, *ModName);
-	FAssetData Data = AR.GetAssetByObjectPath(FSoftObjectPath(PALPath));
+	const FSoftObjectPath PALPath(FString::Printf(
+		TEXT("/Game/Mods/%s/PAL_%s.PAL_%s"), *ModName, *ModName, *ModName));
+	FAssetData Data = AR.GetAssetByObjectPath(PALPath);
+	if (!Data.IsValid())
+	{
+		// In a commandlet (or before the initial editor scan finishes) the mod folder may not be indexed yet
+		AR.ScanPathsSynchronous({ FString::Printf(TEXT("/Game/Mods/%s"), *ModName) }, true);
+		Data = AR.GetAssetByObjectPath(PALPath);
+	}
+
 	if (UPrimaryAssetLabel* Label = Cast<UPrimaryAssetLabel>(Data.GetAsset()))
 	{
 		return Label->Rules.ChunkId;
@@ -569,24 +620,31 @@ static bool InstallCookedChunkFiles(
 	return true;
 }
 
-void ModActions::CookAndInstallMod(const FString& ModName)
+struct FModCookJob
 {
-	FModInfo Info;
-	if (!EnsureModInfo(ModName, Info)) return;
+	FString ModName;
+	int32 ChunkId = -1;
+	FString RunUAT;
+	FString Args;
+};
 
-	const FString RunUAT = GetRunUATPath();
-	if (RunUAT.IsEmpty())
+static bool PrepareModCook(const FString& ModName, FModCookJob& OutJob, FString& OutError)
+{
+	OutJob = FModCookJob();
+	OutJob.ModName = ModName;
+
+	OutJob.RunUAT = GetRunUATPath();
+	if (OutJob.RunUAT.IsEmpty())
 	{
-		ShowNotification(TEXT("RunUAT.bat not found. Check Whiskerwood Mod Tools settings"), false);
-		return;
+		OutError = TEXT("RunUAT.bat not found. Check Whiskerwood Mod Tools settings");
+		return false;
 	}
 
-	const int32 ChunkId = GetChunkIdForMod(ModName);
-	if (ChunkId < 0)
+	OutJob.ChunkId = GetChunkIdForMod(ModName);
+	if (OutJob.ChunkId < 0)
 	{
-		ShowNotification(
-			FString::Printf(TEXT("Cannot find PAL_%s or its ChunkID"), *ModName), false);
-		return;
+		OutError = FString::Printf(TEXT("Cannot find PAL_%s or its ChunkID"), *ModName);
+		return false;
 	}
 
 	const FString ProjectPath =
@@ -594,7 +652,7 @@ void ModActions::CookAndInstallMod(const FString& ModName)
 	const FString OutputDir =
 		FPaths::ConvertRelativePathToFull(FPaths::ProjectDir());
 
-	const FString Args = FString::Printf(
+	OutJob.Args = FString::Printf(
 		TEXT("BuildCookRun"
 			" -project=\"%s\""
 			" -platform=Win64"
@@ -605,6 +663,158 @@ void ModActions::CookAndInstallMod(const FString& ModName)
 			" -nop4 -utf8output -unattended"
 			" -WaitForUATMutex"),
 		*ProjectPath, *OutputDir);
+	return true;
+}
+
+static bool ParseUATLine(const FString& Line, FString& OutStatus)
+{
+	if (Line.StartsWith(TEXT("[")))
+	{
+		int32 Slash, Close;
+		if (Line.FindChar('/', Slash) && Line.FindChar(']', Close) && Close > Slash)
+		{
+			const FString Rest = Line.Mid(Close + 1).TrimStart();
+			if (!Rest.IsEmpty())
+			{
+				OutStatus = Line.Left(Close + 1) + TEXT(" ") + Rest.Left(60);
+				return true;
+			}
+		}
+	}
+	if (Line.Contains(TEXT("LogCook:")) && Line.Contains(TEXT("Cooking")))
+	{
+		OutStatus = TEXT("Cooking assets...");
+		return true;
+	}
+	if (Line.Contains(TEXT("LogCook:")) && Line.Contains(TEXT("Finish")))
+	{
+		OutStatus = TEXT("Finalising cook...");
+		return true;
+	}
+	if (Line.Contains(TEXT("Stage:")) || Line.Contains(TEXT("Staging")))
+	{
+		OutStatus = TEXT("Staging files...");
+		return true;
+	}
+	if (Line.Contains(TEXT("Pak:")) || Line.Contains(TEXT("UnrealPak")))
+	{
+		OutStatus = TEXT("Building pak...");
+		return true;
+	}
+	if (Line.Contains(TEXT("Archive:")))
+	{
+		OutStatus = TEXT("Archiving...");
+		return true;
+	}
+	return false;
+}
+
+static bool RunModCook(
+	const FModCookJob& Job,
+	TFunctionRef<void(const FString&)> OnStatus,
+	const TAtomic<bool>* CancelFlag,
+	int32& OutInstalled,
+	FString& OutError)
+{
+	OutInstalled = 0;
+
+	UE_LOG(LogWWModTools, Display, TEXT("Cooking '%s' (chunk %d): %s %s"),
+		*Job.ModName, Job.ChunkId, *Job.RunUAT, *Job.Args);
+
+	void* PipeRead  = nullptr;
+	void* PipeWrite = nullptr;
+	FPlatformProcess::CreatePipe(PipeRead, PipeWrite);
+
+	FProcHandle Proc = FPlatformProcess::CreateProc(
+		*Job.RunUAT, *Job.Args,
+		false, true, true,
+		nullptr, 0, nullptr, PipeWrite, PipeRead);
+
+	if (!Proc.IsValid())
+	{
+		FPlatformProcess::ClosePipe(PipeRead, PipeWrite);
+		OutError = TEXT("Failed to launch RunUAT");
+		return false;
+	}
+
+	bool bCancelled = false;
+	FString LastStatus;
+	auto ReadOutput = [&]()
+	{
+		const FString Chunk = FPlatformProcess::ReadPipe(PipeRead);
+		if (Chunk.IsEmpty()) return;
+
+		UE_LOG(LogWWModTools, Log, TEXT("[UAT] %s"), *Chunk);
+
+		TArray<FString> Lines;
+		Chunk.ParseIntoArrayLines(Lines);
+		for (const FString& Line : Lines)
+		{
+			FString Status;
+			if (ParseUATLine(Line.TrimStartAndEnd(), Status) && Status != LastStatus)
+			{
+				LastStatus = Status;
+				OnStatus(Status);
+			}
+		}
+	};
+
+	while (FPlatformProcess::IsProcRunning(Proc))
+	{
+		if (IsEngineExitRequested() || (CancelFlag && CancelFlag->Load()))
+		{
+			FPlatformProcess::TerminateProc(Proc, true);
+			bCancelled = true;
+			break;
+		}
+
+		ReadOutput();
+		FPlatformProcess::Sleep(0.2f);
+	}
+	ReadOutput();
+
+	int32 ExitCode = 0;
+	FPlatformProcess::GetProcReturnCode(Proc, &ExitCode);
+	FPlatformProcess::ClosePipe(PipeRead, PipeWrite);
+	FPlatformProcess::CloseProc(Proc);
+
+	if (bCancelled)
+	{
+		UE_LOG(LogWWModTools, Warning, TEXT("Cook cancelled for '%s'"), *Job.ModName);
+		OutError = FString::Printf(TEXT("Cancelled '%s'"), *Job.ModName);
+		return false;
+	}
+
+	if (ExitCode != 0)
+	{
+		OutError = FString::Printf(TEXT("Cook failed (exit %d). See output log"), ExitCode);
+		return false;
+	}
+
+	OnStatus(TEXT("Installing..."));
+
+	FString InstallError;
+	if (!InstallCookedChunkFiles(Job.ModName, GetCookedPaksDir(), Job.ChunkId, OutInstalled, InstallError))
+	{
+		OutError = FString::Printf(TEXT("'%s' install failed: %s"), *Job.ModName, *InstallError);
+		return false;
+	}
+
+	return true;
+}
+
+void ModActions::CookAndInstallMod(const FString& ModName)
+{
+	FModInfo Info;
+	if (!EnsureModInfo(ModName, Info)) return;
+
+	FModCookJob Job;
+	FString PrepareError;
+	if (!PrepareModCook(ModName, Job, PrepareError))
+	{
+		ShowNotification(PrepareError, false);
+		return;
+	}
 
 	const TSharedRef<TAtomic<bool>, ESPMode::ThreadSafe> bCancelRequested =
 		MakeShared<TAtomic<bool>, ESPMode::ThreadSafe>(false);
@@ -631,52 +841,8 @@ void ModActions::CookAndInstallMod(const FString& ModName)
 
 	TWeakPtr<SNotificationItem> WeakNotif = Notification;
 
-	auto ParseUATLine = [](const FString& Line, FString& OutStatus) -> bool
-	{
-		if (Line.StartsWith(TEXT("[")))
-		{
-			int32 Slash, Close;
-			if (Line.FindChar('/', Slash) && Line.FindChar(']', Close) && Close > Slash)
-			{
-				const FString Rest = Line.Mid(Close + 1).TrimStart();
-				if (!Rest.IsEmpty())
-				{
-					OutStatus = Line.Left(Close + 1) + TEXT(" ") + Rest.Left(60);
-					return true;
-				}
-			}
-		}
-		if (Line.Contains(TEXT("LogCook:")) && Line.Contains(TEXT("Cooking")))
-		{
-			OutStatus = TEXT("Cooking assets...");
-			return true;
-		}
-		if (Line.Contains(TEXT("LogCook:")) && Line.Contains(TEXT("Finish")))
-		{
-			OutStatus = TEXT("Finalising cook...");
-			return true;
-		}
-		if (Line.Contains(TEXT("Stage:")) || Line.Contains(TEXT("Staging")))
-		{
-			OutStatus = TEXT("Staging files...");
-			return true;
-		}
-		if (Line.Contains(TEXT("Pak:")) || Line.Contains(TEXT("UnrealPak")))
-		{
-			OutStatus = TEXT("Building pak...");
-			return true;
-		}
-		if (Line.Contains(TEXT("Archive:")))
-		{
-			OutStatus = TEXT("Archiving...");
-			return true;
-		}
-		return false;
-	};
-
 	AsyncTask(ENamedThreads::AnyBackgroundThreadNormalTask,
-		[RunUAT, Args, OutputDir, ModName, ChunkId,
-		 WeakNotif, ParseUATLine, bCancelRequested]()
+		[Job, WeakNotif, bCancelRequested]()
 	{
 		auto UpdateNotif = [&WeakNotif](const FString& Text)
 		{
@@ -703,87 +869,54 @@ void ModActions::CookAndInstallMod(const FString& ModName)
 			});
 		};
 
-		void* PipeRead  = nullptr;
-		void* PipeWrite = nullptr;
-		FPlatformProcess::CreatePipe(PipeRead, PipeWrite);
-
-		FProcHandle Proc = FPlatformProcess::CreateProc(
-			*RunUAT, *Args,
-			false, true, true,
-			nullptr, 0, nullptr, PipeWrite, PipeRead);
-
-		if (!Proc.IsValid())
-		{
-			FPlatformProcess::ClosePipe(PipeRead, PipeWrite);
-			FinishNotif(TEXT("Failed to launch RunUAT"), false);
-			return;
-		}
-
-		FString LastStatus;
-		while (FPlatformProcess::IsProcRunning(Proc))
-		{
-			if (bCancelRequested->Load())
-			{
-				FPlatformProcess::TerminateProc(Proc, true);
-				break;
-			}
-
-			const FString Chunk = FPlatformProcess::ReadPipe(PipeRead);
-			if (!Chunk.IsEmpty())
-			{
-				UE_LOG(LogWWModTools, Log, TEXT("[UAT] %s"), *Chunk);
-
-				TArray<FString> Lines;
-				Chunk.ParseIntoArrayLines(Lines);
-				for (const FString& Line : Lines)
-				{
-					FString Status;
-					if (ParseUATLine(Line.TrimStartAndEnd(), Status) && Status != LastStatus)
-					{
-						LastStatus = Status;
-						UpdateNotif(FString::Printf(
-							TEXT("Cooking '%s'\n%s"), *ModName, *Status));
-					}
-				}
-			}
-			FPlatformProcess::Sleep(0.2f);
-		}
-
-		int32 ExitCode = 0;
-		FPlatformProcess::GetProcReturnCode(Proc, &ExitCode);
-		FPlatformProcess::ClosePipe(PipeRead, PipeWrite);
-		FPlatformProcess::CloseProc(Proc);
-
-		if (bCancelRequested->Load())
-		{
-			FinishNotif(FString::Printf(TEXT("Cancelled '%s'"), *ModName), false);
-			UE_LOG(LogWWModTools, Warning, TEXT("Cook cancelled for '%s'"), *ModName);
-			return;
-		}
-
-		if (ExitCode != 0)
-		{
-			FinishNotif(
-				FString::Printf(TEXT("Cook failed (exit %d). See output log!"), ExitCode), false);
-			return;
-		}
-
-		UpdateNotif(FString::Printf(TEXT("Cooking '%s'\nInstalling..."), *ModName));
-
-		const FString PaksDir = OutputDir / TEXT("Windows/Whiskerwood/Content/Paks");
-
 		int32 Installed = 0;
-		FString InstallError;
-		if (!InstallCookedChunkFiles(ModName, PaksDir, ChunkId, Installed, InstallError))
-		{
-			FinishNotif(
-				FString::Printf(TEXT("'%s' install failed: %s"), *ModName, *InstallError),
-				false);
-			return;
-		}
+		FString Error;
+		const bool bOk = RunModCook(
+			Job,
+			[&](const FString& Status)
+			{
+				UpdateNotif(FString::Printf(TEXT("Cooking '%s'\n%s"), *Job.ModName, *Status));
+			},
+			&bCancelRequested.Get(),
+			Installed,
+			Error);
 
-		FinishNotif(FString::Printf(TEXT("'%s' installed (%d file(s))"), *ModName, Installed), true);
+		FinishNotif(
+			bOk ? FString::Printf(TEXT("'%s' installed (%d file(s))"), *Job.ModName, Installed) : Error,
+			bOk);
 	});
+}
+
+bool ModActions::CookAndInstallModSync(const FString& ModName, FString& OutError)
+{
+	if (!ValidateModInfo(ModName, OutError))
+	{
+		return false;
+	}
+
+	FModCookJob Job;
+	if (!PrepareModCook(ModName, Job, OutError))
+	{
+		return false;
+	}
+
+	int32 Installed = 0;
+	const bool bOk = RunModCook(
+		Job,
+		[&ModName](const FString& Status)
+		{
+			UE_LOG(LogWWModTools, Display, TEXT("%s: %s"), *ModName, *Status);
+		},
+		nullptr,
+		Installed,
+		OutError);
+
+	if (bOk)
+	{
+		UE_LOG(LogWWModTools, Display, TEXT("'%s' installed (%d file(s)) in %s"),
+			*ModName, Installed, *(GetModsInstallRoot() / ModName));
+	}
+	return bOk;
 }
 
 void ModActions::InstallMod(const FString& ModName)
@@ -799,12 +932,9 @@ void ModActions::InstallMod(const FString& ModName)
 		return;
 	}
 
-	const FString OutputDir = FPaths::ConvertRelativePathToFull(FPaths::ProjectDir());
-	const FString PaksDir = OutputDir / TEXT("Windows/Whiskerwood/Content/Paks");
-
 	int32 Installed = 0;
 	FString InstallError;
-	if (!InstallCookedChunkFiles(ModName, PaksDir, ChunkId, Installed, InstallError))
+	if (!InstallCookedChunkFiles(ModName, GetCookedPaksDir(), ChunkId, Installed, InstallError))
 	{
 		ShowNotification(
 			FString::Printf(TEXT("Install failed for '%s': %s"), *ModName, *InstallError), false);
