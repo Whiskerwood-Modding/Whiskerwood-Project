@@ -66,11 +66,14 @@ namespace ModActions
 
 	void OpenInstalledModsDir();
 
+	void LaunchWhiskerwood();
+
 	void UpdateModDetails(const FString& ModName);
 
 	FString ModNameFromFolderPath(const FString& FolderPath);
 
-	FString GetModsInstallRoot();
+	// Resolves the game's mods folder as a platform-formatted path, or returns false with OutError.
+	bool ResolveModsInstallRoot(FString& OutModsRoot, FString& OutError);
 
 	FString GetSourceUPluginPath(const FString& ModName);
 

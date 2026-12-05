@@ -12,7 +12,6 @@
 #include "Styling/SlateStyleRegistry.h"
 #include "Styling/SlateStyle.h"
 #include "Brushes/SlateImageBrush.h"
-#include "HAL/PlatformProcess.h"
 #include "Interfaces/IPluginManager.h"
 
 #include "NewModDialog.h"
@@ -112,22 +111,6 @@ private:
 		StyleSet.Reset();
 	}
 
-	static void LaunchWhiskerwood()
-	{
-		const FString Args = TEXT("/C start \"\" \"steam://rungameid/2489330\"");
-		FPlatformProcess::CreateProc(
-			TEXT("cmd.exe"),
-			*Args,
-			true,
-			false,
-			false,
-			nullptr,
-			0,
-			nullptr,
-			nullptr,
-			nullptr);
-	}
-
 	TSharedRef<SWidget> BuildToolbarMenuWidget()
 	{
 		FMenuBuilder MenuBuilder(true, nullptr);
@@ -141,11 +124,16 @@ private:
 			FText::FromString(TEXT("Launch Whiskerwood (steam only)")),
 			FText::FromString(TEXT("Run Steam game id 2489330")),
 			FSlateIcon(),
-			FUIAction(FExecuteAction::CreateStatic(&FWWModToolsModule::LaunchWhiskerwood)));
+			FUIAction(FExecuteAction::CreateStatic(&ModActions::LaunchWhiskerwood)));
+
+		FString ModsRoot, ModsRootError;
+		const bool bHasModsRoot = ModActions::ResolveModsInstallRoot(ModsRoot, ModsRootError);
 
 		Builder.AddMenuEntry(
 			FText::FromString(TEXT("Open Installed Mods Folder")),
-			FText::FromString(TEXT("Open %LOCALAPPDATA%/Whiskerwood/Saved/mods in Explorer")),
+			FText::FromString(bHasModsRoot
+				? FString::Printf(TEXT("Open %s"), *ModsRoot)
+				: ModsRootError),
 			FSlateIcon(),
 			FUIAction(FExecuteAction::CreateStatic(&ModActions::OpenInstalledModsDir)));
 
@@ -166,7 +154,7 @@ private:
 
 		Builder.AddMenuEntry(
 			FText::FromString(TEXT("Plugin Settings...")),
-			FText::FromString(TEXT("Open Whiskerwood Mod Tools settings (UAT path)")),
+			FText::FromString(TEXT("Open Whiskerwood Mod Tools settings (UAT and mods folder)")),
 			FSlateIcon(),
 			FUIAction(FExecuteAction::CreateLambda([]()
 			{
@@ -192,10 +180,14 @@ private:
 			{
 				Builder.BeginSection(TEXT("WWModActions"), FText::FromString(TEXT("Whiskerwood Mod Tools")));
 
+				FString ModsRoot, ModsRootError;
+				const bool bHasModsRoot = ModActions::ResolveModsInstallRoot(ModsRoot, ModsRootError);
+
 				Builder.AddMenuEntry(
 					FText::FromString(TEXT("Install")),
-					FText::FromString(FString::Printf(
-						TEXT("Install '%s' from existing cooked output (no cook)"), *ModName)),
+					FText::FromString(bHasModsRoot
+						? FString::Printf(TEXT("Install '%s' to %s (no cook)"), *ModName, *ModsRoot)
+						: ModsRootError),
 					FSlateIcon(FAppStyle::GetAppStyleSetName(), TEXT("MainFrame.PackageProject")),
 					FUIAction(FExecuteAction::CreateLambda([ModName]()
 					{
@@ -204,8 +196,9 @@ private:
 
 				Builder.AddMenuEntry(
 					FText::FromString(TEXT("Cook & Install")),
-					FText::FromString(FString::Printf(
-						TEXT("Package '%s' and copy to %%LOCALAPPDATA%%/Whiskerwood/Saved/mods"), *ModName)),
+					FText::FromString(bHasModsRoot
+						? FString::Printf(TEXT("Package '%s' and copy to %s"), *ModName, *ModsRoot)
+						: ModsRootError),
 					FSlateIcon(FAppStyle::GetAppStyleSetName(), TEXT("MainFrame.PackageProject")),
 					FUIAction(FExecuteAction::CreateLambda([ModName]()
 					{
@@ -214,8 +207,9 @@ private:
 
 				Builder.AddMenuEntry(
 					FText::FromString(TEXT("Uninstall")),
-					FText::FromString(FString::Printf(
-						TEXT("Remove '%s' from %%LOCALAPPDATA%%/Whiskerwood/Saved/mods"), *ModName)),
+					FText::FromString(bHasModsRoot
+						? FString::Printf(TEXT("Remove '%s' from %s"), *ModName, *ModsRoot)
+						: ModsRootError),
 					FSlateIcon(FAppStyle::GetAppStyleSetName(), TEXT("Icons.Delete")),
 					FUIAction(FExecuteAction::CreateLambda([ModName]()
 					{
