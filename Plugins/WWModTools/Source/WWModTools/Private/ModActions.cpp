@@ -116,11 +116,100 @@ static int32 FindNextChunkId()
 	return -1;
 }
 
-FString ModActions::GetModsInstallRoot()
+static const TCHAR* SteamAppId = TEXT("2489330");
+
+#if PLATFORM_LINUX
+// Finds Steam libraries from default native and Flatpak installs plus libraryfolders.vdf.
+static TArray<FString> SteamLibraries()
 {
+	const FString Home = FPlatformMisc::GetEnvironmentVariable(TEXT("HOME"));
+	if (Home.IsEmpty()) return {};
+
+	const TArray<FString> Roots = {
+		Home / TEXT(".steam/steam"),
+		Home / TEXT(".local/share/Steam"),
+		Home / TEXT(".var/app/com.valvesoftware.Steam/.local/share/Steam"),
+		Home / TEXT(".var/app/com.valvesoftware.Steam/.steam/steam"),
+	};
+
+	TArray<FString> Libraries;
+	for (const FString& Root : Roots)
+	{
+		if (!IFileManager::Get().DirectoryExists(*Root)) continue;
+		Libraries.AddUnique(FPaths::ConvertRelativePathToFull(Root));
+
+		FString LibraryFolders;
+		if (!FFileHelper::LoadFileToString(LibraryFolders, *(Root / TEXT("steamapps/libraryfolders.vdf")))) continue;
+
+		TArray<FString> Lines;
+		LibraryFolders.ParseIntoArrayLines(Lines);
+		for (const FString& Line : Lines)
+		{
+			TArray<FString> Fields;
+			Line.ParseIntoArray(Fields, TEXT("\""), true);
+			Fields.RemoveAll([](const FString& Field) { return Field.TrimStartAndEnd().IsEmpty(); });
+			if (Fields.Num() == 2 && Fields[0] == TEXT("path"))
+			{
+				Libraries.AddUnique(Fields[1]);
+			}
+		}
+	}
+	return Libraries;
+}
+
+// Resolves the Proton mods folder from the Steam library containing Whiskerwood's app manifest.
+static bool ResolveSteamProtonModsRoot(FString& OutModsRoot)
+{
+	const FString ManifestName = FString::Printf(TEXT("appmanifest_%s.acf"), SteamAppId);
+	for (const FString& Library : SteamLibraries())
+	{
+		if (FPaths::FileExists(Library / TEXT("steamapps") / ManifestName))
+		{
+			OutModsRoot = Library / TEXT("steamapps/compatdata") / SteamAppId
+				/ TEXT("pfx/drive_c/users/steamuser/AppData/Local/Whiskerwood/Saved/mods");
+			return true;
+		}
+	}
+	return false;
+}
+#endif
+
+bool ModActions::ResolveModsInstallRoot(FString& OutModsRoot, FString& OutError)
+{
+	OutModsRoot.Reset();
+	OutError.Reset();
+
+	const UWWModToolsSettings* Settings = GetDefault<UWWModToolsSettings>();
+	const FString OverridePath = Settings->ModsFolderOverride.Path.TrimStartAndEnd();
+	if (!OverridePath.IsEmpty())
+	{
+		OutModsRoot = FPaths::ConvertRelativePathToFull(OverridePath);
+		FPaths::MakePlatformFilename(OutModsRoot);
+		return true;
+	}
+
+#if PLATFORM_WINDOWS
 	const FString LocalAppData = FPlatformMisc::GetEnvironmentVariable(TEXT("LOCALAPPDATA"));
-	if (LocalAppData.IsEmpty()) return FString();
-	return LocalAppData / TEXT("Whiskerwood/Saved/mods");
+	if (LocalAppData.IsEmpty())
+	{
+		OutError = TEXT("Could not resolve %LOCALAPPDATA%. Set Mods Folder in Whiskerwood Mod Tools settings");
+		return false;
+	}
+	OutModsRoot = LocalAppData / TEXT("Whiskerwood/Saved/mods");
+	FPaths::MakePlatformFilename(OutModsRoot);
+	return true;
+#elif PLATFORM_LINUX
+	if (ResolveSteamProtonModsRoot(OutModsRoot))
+	{
+		FPaths::MakePlatformFilename(OutModsRoot);
+		return true;
+	}
+	OutError = TEXT("Could not find a Steam install of Whiskerwood. Install it via Steam or set Mods Folder in Whiskerwood Mod Tools settings");
+	return false;
+#else
+	OutError = TEXT("Set Mods Folder in Whiskerwood Mod Tools settings");
+	return false;
+#endif
 }
 
 FString ModActions::GetSourceUPluginPath(const FString& ModName)
@@ -256,8 +345,8 @@ bool ModActions::SaveModInfo(const FModInfo& Info)
 	}
 
 	// Keep an already installed copy in sync
-	const FString ModsRoot = GetModsInstallRoot();
-	if (!ModsRoot.IsEmpty())
+	FString ModsRoot, ModsRootError;
+	if (ResolveModsInstallRoot(ModsRoot, ModsRootError))
 	{
 		const FString InstalledPath =
 			ModsRoot / Info.FolderName / (Info.FolderName + TEXT(".uplugin"));
@@ -306,8 +395,8 @@ static bool LoadExistingModInfo(const FString& ModName, FModInfo& OutInfo)
 	}
 
 	// Mods made before this plugin existed have no project side .uplugin, but may have been installed by hand already
-	const FString ModsRoot = ModActions::GetModsInstallRoot();
-	if (!ModsRoot.IsEmpty())
+	FString ModsRoot, ModsRootError;
+	if (ModActions::ResolveModsInstallRoot(ModsRoot, ModsRootError))
 	{
 		const FString InstalledPath = ModsRoot / ModName / (ModName + TEXT(".uplugin"));
 		if (ReadModInfoFromFile(InstalledPath, ModName, OutInfo))
@@ -479,7 +568,11 @@ static FString GetRunUATPath()
 	}
 
 	const FString EngineDir = FPaths::ConvertRelativePathToFull(FPaths::EngineDir());
+#if PLATFORM_WINDOWS
 	const FString Candidate = EngineDir / TEXT("Build/BatchFiles/RunUAT.bat");
+#else
+	const FString Candidate = EngineDir / TEXT("Build/BatchFiles/RunUAT.sh");
+#endif
 	if (FPaths::FileExists(Candidate)) return Candidate;
 
 	return FString();
@@ -530,6 +623,7 @@ static bool CopyInstalledFile(const FString& Src, const FString& Dest, FString& 
 		return true;
 	}
 
+#if PLATFORM_WINDOWS
 	// Fallback to cmd copy /Y
 	// bit nasty but does the job if fm can't do it
 	const FString CopyArgs = FString::Printf(
@@ -554,29 +648,26 @@ static bool CopyInstalledFile(const FString& Src, const FString& Dest, FString& 
 	{
 		OutError += TEXT(" ") + StdErr.TrimStartAndEnd();
 	}
+#else
+	OutError = FString::Printf(TEXT("Copy failed (IFileManager=%u)"), CopyResult);
+#endif
 
 	return false;
 }
 
-// Installs to %LOCALAPPDATA%/Whiskerwood/Saved/mods/<ModName>/:
+// Installs to the game's mods folder (<ModsRoot>/<ModName>/):
 //   pakchunk<Id>-Windows.pak -> <ModName>.pak
 //   Content/Mods/<ModName>/<ModName>.uplugin -> <ModName>.uplugin (generated with defaults if missing)
 static bool InstallCookedChunkFiles(
 	const FString& ModName,
 	const FString& PaksDir,
+	const FString& ModsRoot,
 	int32 ChunkId,
 	int32& OutInstalled,
 	FString& OutError)
 {
 	OutInstalled = 0;
 	OutError.Reset();
-
-	const FString ModsRoot = ModActions::GetModsInstallRoot();
-	if (ModsRoot.IsEmpty())
-	{
-		OutError = TEXT("Could not resolve %LOCALAPPDATA%");
-		return false;
-	}
 
 	const FString PakName = FString::Printf(TEXT("pakchunk%d-Windows.pak"), ChunkId);
 	const FString PakSrc = PaksDir / PakName;
@@ -624,6 +715,7 @@ struct FModCookJob
 {
 	FString ModName;
 	int32 ChunkId = -1;
+	FString ModsRoot;
 	FString RunUAT;
 	FString Args;
 };
@@ -633,10 +725,15 @@ static bool PrepareModCook(const FString& ModName, FModCookJob& OutJob, FString&
 	OutJob = FModCookJob();
 	OutJob.ModName = ModName;
 
+	if (!ModActions::ResolveModsInstallRoot(OutJob.ModsRoot, OutError))
+	{
+		return false;
+	}
+
 	OutJob.RunUAT = GetRunUATPath();
 	if (OutJob.RunUAT.IsEmpty())
 	{
-		OutError = TEXT("RunUAT.bat not found. Check Whiskerwood Mod Tools settings");
+		OutError = TEXT("RunUAT not found. Check Whiskerwood Mod Tools settings");
 		return false;
 	}
 
@@ -794,7 +891,7 @@ static bool RunModCook(
 	OnStatus(TEXT("Installing..."));
 
 	FString InstallError;
-	if (!InstallCookedChunkFiles(Job.ModName, GetCookedPaksDir(), Job.ChunkId, OutInstalled, InstallError))
+	if (!InstallCookedChunkFiles(Job.ModName, GetCookedPaksDir(), Job.ModsRoot, Job.ChunkId, OutInstalled, InstallError))
 	{
 		OutError = FString::Printf(TEXT("'%s' install failed: %s"), *Job.ModName, *InstallError);
 		return false;
@@ -914,13 +1011,20 @@ bool ModActions::CookAndInstallModSync(const FString& ModName, FString& OutError
 	if (bOk)
 	{
 		UE_LOG(LogWWModTools, Display, TEXT("'%s' installed (%d file(s)) in %s"),
-			*ModName, Installed, *(GetModsInstallRoot() / ModName));
+			*ModName, Installed, *(Job.ModsRoot / ModName));
 	}
 	return bOk;
 }
 
 void ModActions::InstallMod(const FString& ModName)
 {
+	FString ModsRoot, ModsRootError;
+	if (!ResolveModsInstallRoot(ModsRoot, ModsRootError))
+	{
+		ShowNotification(ModsRootError, false);
+		return;
+	}
+
 	FModInfo Info;
 	if (!EnsureModInfo(ModName, Info)) return;
 
@@ -934,7 +1038,7 @@ void ModActions::InstallMod(const FString& ModName)
 
 	int32 Installed = 0;
 	FString InstallError;
-	if (!InstallCookedChunkFiles(ModName, GetCookedPaksDir(), ChunkId, Installed, InstallError))
+	if (!InstallCookedChunkFiles(ModName, GetCookedPaksDir(), ModsRoot, ChunkId, Installed, InstallError))
 	{
 		ShowNotification(
 			FString::Printf(TEXT("Install failed for '%s': %s"), *ModName, *InstallError), false);
@@ -947,10 +1051,10 @@ void ModActions::InstallMod(const FString& ModName)
 
 void ModActions::UninstallMod(const FString& ModName)
 {
-	const FString ModsRoot = ModActions::GetModsInstallRoot();
-	if (ModsRoot.IsEmpty())
+	FString ModsRoot, ModsRootError;
+	if (!ResolveModsInstallRoot(ModsRoot, ModsRootError))
 	{
-		ShowNotification(TEXT("Could not resolve %LOCALAPPDATA%"), false);
+		ShowNotification(ModsRootError, false);
 		return;
 	}
 
@@ -978,15 +1082,36 @@ void ModActions::UninstallMod(const FString& ModName)
 
 void ModActions::OpenInstalledModsDir()
 {
-	const FString ModsRoot = ModActions::GetModsInstallRoot();
-	if (ModsRoot.IsEmpty())
+	FString ModsRoot, ModsRootError;
+	if (!ResolveModsInstallRoot(ModsRoot, ModsRootError))
 	{
-		ShowNotification(TEXT("Could not resolve %LOCALAPPDATA%"), false);
+		ShowNotification(ModsRootError, false);
 		return;
 	}
 
 	IFileManager::Get().MakeDirectory(*ModsRoot, true);
 	FPlatformProcess::ExploreFolder(*FPaths::ConvertRelativePathToFull(ModsRoot));
+}
+
+void ModActions::LaunchWhiskerwood()
+{
+	const FString SteamUrl = FString::Printf(TEXT("steam://rungameid/%s"), SteamAppId);
+#if PLATFORM_WINDOWS
+	const FString Args = FString::Printf(TEXT("/C start \"\" \"%s\""), *SteamUrl);
+	FPlatformProcess::CreateProc(
+		TEXT("cmd.exe"),
+		*Args,
+		true,
+		false,
+		false,
+		nullptr,
+		0,
+		nullptr,
+		nullptr,
+		nullptr);
+#else
+	FPlatformProcess::LaunchURL(*SteamUrl, nullptr, nullptr);
+#endif
 }
 
 void ModActions::UpdateModDetails(const FString& ModName)
