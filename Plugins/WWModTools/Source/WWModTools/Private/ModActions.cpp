@@ -758,7 +758,8 @@ static bool PrepareModCook(const FString& ModName, FModCookJob& OutJob, FString&
 			" -archive -archivedirectory=\"%s\""
 			" -nocompileeditor -installed -iterativecooking -cookincremental"
 			" -nop4 -utf8output -unattended"
-			" -WaitForUATMutex"),
+			" -WaitForUATMutex"
+			" -AdditionalCookerOptions=\"-ExtraMaterialPlatforms=Mac\""),
 		*ProjectPath, *OutputDir);
 	return true;
 }
