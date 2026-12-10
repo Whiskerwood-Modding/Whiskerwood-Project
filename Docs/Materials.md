@@ -11,7 +11,7 @@ In Whiskerwood mods, materials should be created as **Material Instances** of th
 5. Assign this Material Instance to your mesh. This can also be done via Blueprint at runtime. Dynamic Material Instances can also be used at runtime to change parameters in the same way.
 
 > [!NOTE]
-> Usually, when you import a mesh (whether FBX or glTF), a standalone `Material` is created. Replace the mesh's material slot with your Material Instance, delete the generated standalone `Material` from your mod folder, and re-save your PrimaryAssetLabel (PAL) to make sure it doesn't get cooked into the `.pak`.
+> Usually, when you import a mesh (whether FBX or glTF), a standalone `Material` is created. Replace the mesh's material slot with your Material Instance and delete the generated standalone `Material` from your mod folder so it doesn't get cooked into the `.pak`.
 
 ## Choosing a parent material
 
