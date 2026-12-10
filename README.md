@@ -400,6 +400,18 @@ Finally, you can quickly launch Whiskerwood by clicking the Mod Tools button and
 </details>
 
 <details>
+<summary><span style="font-size: 1.5em">Making materials that work like the game's</span><hr></summary>
+
+Creating Material Instances from Whiskerwood's existing materials is recommended over standalone Materials. Doing so ensures your materials:
+- Support the heat view overlay and winter snow
+- Match the game's shadows, lighting, and visual style
+- Reuse the game's shaders for faster cooks and smaller mod files
+
+[Please follow the guide](Docs/Materials.md)
+
+</details>
+
+<details>
 <summary><span style="font-size: 1.5em">Extra notes (please read!)</span><hr></summary>
 
 If you want to run the same or similar logic in both `BP_Startup` and `BP_MapLoad`, it is recommended to create a third blueprint which the first two can spawn. 
