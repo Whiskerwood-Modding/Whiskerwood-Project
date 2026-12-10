@@ -19,6 +19,10 @@ Open a similar preexisting game asset to determine what material to use as a par
 
 Most opaque architectural assets are derived from the `M_VividBasis` family. This family includes variations such as `MI_VividBasis_Building`, `MI_VividBasis_Bonfire`, and `MI_VividBasis_Stoneslab`, which include the heat view overlay and, on some instances, winter snow or colour tinting. Open a candidate parent material in the editor to inspect its available parameters and features.
 
+> [!TIP]
+> - You can tweak parameters on the game's vanilla materials in the editor to see what each one does. Cooked game assets are read-only, so your changes cannot be saved, won't affect your mod, and reset when you restart the editor.
+> - To preview parameter changes more easily, drag a cube into the level, apply the material to it, and move the material window to another screen or beside the viewport so you can watch it update live.
+
 Make sure the **usage flags** of the parent material correspond to how your mesh is rendered. Shaders are shipped with the game based on the usage flags enabled on each parent material (static mesh, instanced static mesh, Nanite, skeletal mesh, Niagara). Grid building components are automatically instanced by Whiskerwood unless tagged `gridactor_no_instancing`, so components of grid buildings need a parent material with instanced static mesh usage.
 
 ## Textures
