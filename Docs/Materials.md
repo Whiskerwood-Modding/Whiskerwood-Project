@@ -1,6 +1,6 @@
 # Materials
 
-In Whiskerwood mods, materials should be created as **Material Instances** of the game's existing materials rather than new standalone Materials (`UMaterial`). Reusing the game's existing materials ensures your mod is compatible on all platforms where the game is released. It also enables Whiskerwood features such as lighting, shadows, heat view, and seasonal effects on your materials.
+In Whiskerwood mods, materials should be created as **Material Instances** of the game's existing materials rather than new standalone Materials. Reusing the game's existing materials ensures your mod is compatible on all platforms where the game is released. It also enables Whiskerwood features such as lighting, shadows, heat view, and seasonal effects on your materials.
 
 ## Creating a material
 
