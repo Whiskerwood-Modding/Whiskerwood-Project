@@ -754,7 +754,7 @@ static bool PrepareModCook(const FString& ModName, FModCookJob& OutJob, FString&
 			" -project=\"%s\""
 			" -platform=Win64"
 			" -clientconfig=Shipping"
-			" -build -cook -stage -pak"
+			" -cook -stage -pak -SkipStagingTargets"
 			" -archive -archivedirectory=\"%s\""
 			" -nocompileeditor -installed -iterativecooking -cookincremental"
 			" -nop4 -utf8output -unattended"
