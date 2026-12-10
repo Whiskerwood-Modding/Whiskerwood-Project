@@ -755,12 +755,13 @@ static bool PrepareModCook(const FString& ModName, FModCookJob& OutJob, FString&
 			" -platform=Win64"
 			" -clientconfig=Shipping"
 			" -cook -stage -pak -SkipStagingTargets"
+			" -ChunksToPak=pakchunk%d"
 			" -archive -archivedirectory=\"%s\""
 			" -nocompileeditor -installed -iterativecooking -cookincremental"
 			" -nop4 -utf8output -unattended"
 			" -WaitForUATMutex"
 			" -AdditionalCookerOptions=\"-ExtraMaterialPlatforms=Mac\""),
-		*ProjectPath, *OutputDir);
+		*ProjectPath, OutJob.ChunkId, *OutputDir);
 	return true;
 }
 
