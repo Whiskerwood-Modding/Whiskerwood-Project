@@ -1,13 +1,15 @@
 # Materials
 
-In Whiskerwood mods, materials should be created as **Material Instances** of the game's existing materials rather than new standalone Materials. Reusing the game's existing materials ensures your mod is compatible on all platforms where the game is released. It also enables Whiskerwood features such as lighting, shadows, heat view, and seasonal effects on your materials.
+For most Whiskerwood mods, create materials as **Material Instances** of the game's existing materials rather than new standalone Materials. Reusing the game's materials automatically gives your meshes Whiskerwood's lighting, shadows, heat view overlay, and seasonal effects, while keeping cooks fast and mod files small.
 
-## Creating a material
+Standalone custom Materials are also supported when Material Instances cannot do what you need (see [Custom materials](#custom-materials)).
+
+## Creating a Material Instance
 
 1. Find a vanilla material that fits how you plan to use your mesh (see [Choosing a parent material](#choosing-a-parent-material)).
 2. Right-click this material in the Content Browser and select **Create Material Instance**.
 3. Save this new Material Instance in your mod folder.
-4. On this Material Instance, adjust only **texture, scalar, and vector parameters**. Do not adjust *Static Switch Parameters* or *Material Property Overrides*. If these are adjusted, Unreal Engine will compile new shaders instead of reusing those of the parent material.
+4. On this Material Instance, adjust **texture, scalar, and vector parameters**. Avoid changing *Static Switch Parameters* or *Material Property Overrides* unless needed, as doing so compiles new shaders into your mod instead of reusing the parent material's.
 5. Assign this Material Instance to your mesh. This can also be done via Blueprint at runtime. Dynamic Material Instances can also be used at runtime to change parameters in the same way.
 
 > [!NOTE]
@@ -37,22 +39,12 @@ Normal maps use standard settings: **sRGB off** and `Normalmap` compression.
 
 An example of this can be found in `Content/Mods/PrettierPath`. Its cobblestone material is a Material Instance of the game's stone slab material with only textures and colour tint adjusted. No standalone `Material` assets exist in the mod folder.
 
-## Checking your cooked mod
+## Custom materials
 
-After completing a cook (*Cook & Install* or packaging), check that no custom shaders were cooked into `Saved/Cooked/Windows/Whiskerwood/Content/Mods/<YourMod>`:
+If none of the game's existing materials can achieve the effect you need, you can create a standalone `Material` asset in your mod folder.
 
-**PowerShell (Windows):**
-```powershell
-Get-ChildItem "Saved\Cooked\Windows\Whiskerwood\Content\Mods\MyMod" -Recurse -Include *.uexp | Select-String -Pattern PCD3D_SM -SimpleMatch -List | Select-Object Filename
-```
-
-**Bash (Linux):**
-```bash
-grep -rla "PCD3D_SM" Saved/Cooked/Windows/Whiskerwood/Content/Mods/MyMod --include="*.uexp"
-```
-
-If no result is displayed, no custom shaders were shipped with your mod. Results will display if a standalone `Material` was cooked, a Material Instance with static switches or property overrides was created, or an old file is left over from a previous cook.
-
-## Why are only Material Instances supported?
-
-Custom `Material` assets and Material Instances with static switches or property overrides compile new shaders into the mod. Since the modkit only cooks shaders for Windows, those materials have no shaders on other platforms and fall back to Unreal's default grey material.
+Keep in mind:
+- Custom materials do not automatically inherit Whiskerwood's built-in features such as heat view overlay or winter snow.
+- Compiling custom shaders increases cook time and mod size.
+- Enable the **Usage** flags your mesh needs (for example, *Used with Instanced Static Meshes* for grid building components unless tagged `gridactor_no_instancing`, or *Used with Skeletal Mesh* / *Used with Niagara*). Missing usage flags cause the material to fall back to Unreal's default grey material in-game.
+- Cook your mod through **WWModTools** (*Cook & Install* or the `WWModCook` commandlet) so shaders are cooked for every platform the game supports.
