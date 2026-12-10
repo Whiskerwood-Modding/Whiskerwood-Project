@@ -402,10 +402,10 @@ Finally, you can quickly launch Whiskerwood by clicking the Mod Tools button and
 <details>
 <summary><span style="font-size: 1.5em">Making materials that work like the game's</span><hr></summary>
 
-The modkit only supports creating Material Instances from Whiskerwood's existing materials. Doing so ensures they:
-- Work across all platforms the game ships on
+Creating Material Instances from Whiskerwood's existing materials is recommended over standalone Materials. Doing so ensures your materials:
 - Support the heat view overlay and winter snow
 - Match the game's shadows, lighting, and visual style
+- Reuse the game's shaders for faster cooks and smaller mod files
 
 [Please follow the guide](Docs/Materials.md)
 
