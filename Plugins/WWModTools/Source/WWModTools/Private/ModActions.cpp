@@ -825,7 +825,7 @@ static bool RunModCook(
 	FProcHandle Proc = FPlatformProcess::CreateProc(
 		*Job.RunUAT, *Job.Args,
 		false, true, true,
-		nullptr, 0, nullptr, PipeWrite, PipeRead);
+		nullptr, 0, nullptr, PipeWrite, nullptr);
 
 	if (!Proc.IsValid())
 	{
