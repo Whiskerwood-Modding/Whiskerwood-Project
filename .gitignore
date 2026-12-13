@@ -8,6 +8,7 @@
 *.xcodeproj
 *.xcworkspace
 *.sln
+/Makefile
 *.suo
 *.opensdf
 *.sdf
@@ -16,6 +17,8 @@
 .vsconfig
 
 *.pdb
+*.debug
+*.sym
 *.exe
 
 !Automation/**/*.exe
