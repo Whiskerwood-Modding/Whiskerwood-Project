@@ -26,6 +26,8 @@
 #include "Dom/JsonObject.h"
 #include "Serialization/JsonWriter.h"
 #include "Serialization/JsonSerializer.h"
+#include "ISettingsModule.h"
+#include "Modules/ModuleManager.h"
 #include "NewModDialog.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogWWModTools, Log, All);
@@ -38,6 +40,26 @@ static void ShowNotification(const FString& Message, bool bSuccess)
 	Info.Image = bSuccess
 		? FCoreStyle::Get().GetBrush(TEXT("Icons.SuccessWithColor"))
 		: FCoreStyle::Get().GetBrush(TEXT("Icons.ErrorWithColor"));
+	FSlateNotificationManager::Get().AddNotification(Info);
+}
+
+static void OpenModToolsSettings()
+{
+	GetMutableDefault<UWWModToolsSettings>()->RefreshModsFolderPreview();
+	FModuleManager::LoadModuleChecked<ISettingsModule>(TEXT("Settings"))
+		.ShowViewer(TEXT("Editor"), TEXT("Plugins"), TEXT("WWModTools"));
+}
+
+static void ShowLauncherError(const FString& Message)
+{
+	FNotificationInfo Info(FText::FromString(Message));
+	Info.ExpireDuration = 8.f;
+	Info.bFireAndForget = true;
+	Info.Image = FCoreStyle::Get().GetBrush(TEXT("Icons.ErrorWithColor"));
+	Info.ButtonDetails.Add(FNotificationButtonInfo(
+		FText::FromString(TEXT("Settings")),
+		FText::FromString(TEXT("Open Whiskerwood Mod Tools settings")),
+		FSimpleDelegate::CreateStatic(&OpenModToolsSettings)));
 	FSlateNotificationManager::Get().AddNotification(Info);
 }
 
@@ -815,6 +837,13 @@ static bool RunModCook(
 
 void ModActions::CookAndInstallMod(const FString& ModName)
 {
+	FString ModsRoot, ModsRootError;
+	if (!ResolveModsInstallRoot(ModsRoot, ModsRootError))
+	{
+		ShowLauncherError(ModsRootError);
+		return;
+	}
+
 	FModInfo Info;
 	if (!EnsureModInfo(ModName, Info)) return;
 
@@ -934,7 +963,7 @@ void ModActions::InstallMod(const FString& ModName)
 	FString ModsRoot, ModsRootError;
 	if (!ResolveModsInstallRoot(ModsRoot, ModsRootError))
 	{
-		ShowNotification(ModsRootError, false);
+		ShowLauncherError(ModsRootError);
 		return;
 	}
 
@@ -967,7 +996,7 @@ void ModActions::UninstallMod(const FString& ModName)
 	FString ModsRoot, ModsRootError;
 	if (!ResolveModsInstallRoot(ModsRoot, ModsRootError))
 	{
-		ShowNotification(ModsRootError, false);
+		ShowLauncherError(ModsRootError);
 		return;
 	}
 
@@ -998,7 +1027,7 @@ void ModActions::OpenInstalledModsDir()
 	FString ModsRoot, ModsRootError;
 	if (!ResolveModsInstallRoot(ModsRoot, ModsRootError))
 	{
-		ShowNotification(ModsRootError, false);
+		ShowLauncherError(ModsRootError);
 		return;
 	}
 
@@ -1012,7 +1041,7 @@ void ModActions::LaunchWhiskerwood()
 	FString LaunchError;
 	if (!GameLaunchers::Launch(Settings->GetLauncherConfig(), LaunchError))
 	{
-		ShowNotification(LaunchError, false);
+		ShowLauncherError(LaunchError);
 	}
 }
 
