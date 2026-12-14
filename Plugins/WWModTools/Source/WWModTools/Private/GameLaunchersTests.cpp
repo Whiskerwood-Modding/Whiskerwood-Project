@@ -64,6 +64,17 @@ bool FWWGameLaunchersLinuxTest::RunTest(const FString& Parameters)
 {
 	FScopedMockHome Mock;
 
+	// 0. Supported launchers on Linux exclude Windows-only GOG Galaxy
+	{
+		const TArray<EWWGameLauncher> Supported = GameLaunchers::GetSupportedLaunchers();
+		TestTrue(TEXT("Linux supports Auto"), Supported.Contains(EWWGameLauncher::Auto));
+		TestTrue(TEXT("Linux supports Steam"), Supported.Contains(EWWGameLauncher::Steam));
+		TestTrue(TEXT("Linux supports Heroic"), Supported.Contains(EWWGameLauncher::Heroic));
+		TestTrue(TEXT("Linux supports Lutris"), Supported.Contains(EWWGameLauncher::Lutris));
+		TestTrue(TEXT("Linux supports Custom"), Supported.Contains(EWWGameLauncher::Custom));
+		TestFalse(TEXT("Linux excludes GOG Galaxy"), Supported.Contains(EWWGameLauncher::GOG));
+	}
+
 	// 1. Empty HOME: all detected launchers fail cleanly, GOG reports Windows-only
 	{
 		FString ModsFolder, Error;

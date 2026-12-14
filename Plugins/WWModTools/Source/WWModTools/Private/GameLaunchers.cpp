@@ -566,6 +566,24 @@ const TCHAR* GameLaunchers::GetDisplayName(EWWGameLauncher Launcher)
 	return TEXT("Unknown");
 }
 
+TArray<EWWGameLauncher> GameLaunchers::GetSupportedLaunchers()
+{
+	return {
+		EWWGameLauncher::Auto,
+		EWWGameLauncher::Steam,
+#if PLATFORM_WINDOWS
+		EWWGameLauncher::GOG,
+#endif
+#if PLATFORM_WINDOWS || PLATFORM_LINUX
+		EWWGameLauncher::Heroic,
+#endif
+#if PLATFORM_LINUX
+		EWWGameLauncher::Lutris,
+#endif
+		EWWGameLauncher::Custom,
+	};
+}
+
 bool GameLaunchers::ResolveModsFolder(
 	const FGameLauncherConfig& Config,
 	FString& OutModsFolder,

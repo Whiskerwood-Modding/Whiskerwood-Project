@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Engine/DeveloperSettings.h"
+#include "IDetailCustomization.h"
 #include "GameLaunchers.h"
 #include "WWModToolsSettings.generated.h"
 
@@ -46,4 +47,14 @@ public:
 			EditCondition="Launcher == EWWGameLauncher::Custom", EditConditionHides,
 			ToolTip="Executable path or URL that starts the game"))
 	FString CustomLaunchCommand;
+};
+
+class FWWModToolsSettingsCustomization : public IDetailCustomization
+{
+public:
+	static TSharedRef<IDetailCustomization> MakeInstance();
+	virtual void CustomizeDetails(IDetailLayoutBuilder& DetailBuilder) override;
+
+private:
+	TArray<TSharedPtr<EWWGameLauncher>> LauncherOptions;
 };

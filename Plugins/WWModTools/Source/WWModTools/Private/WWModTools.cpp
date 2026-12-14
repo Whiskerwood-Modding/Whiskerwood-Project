@@ -7,6 +7,7 @@
 #include "ContentBrowserDelegates.h"
 #include "Framework/MultiBox/MultiBoxBuilder.h"
 #include "ISettingsModule.h"
+#include "PropertyEditorModule.h"
 #include "Editor.h"
 #include "Styling/AppStyle.h"
 #include "Styling/SlateStyleRegistry.h"
@@ -37,10 +38,24 @@ public:
 			&FWWModToolsModule::ExtendPathContextMenu);
 		PathExtenderHandle = Extender.GetHandle();
 		CBModule.GetAllPathViewContextMenuExtenders().Add(MoveTemp(Extender));
+
+		FPropertyEditorModule& PropertyModule =
+			FModuleManager::LoadModuleChecked<FPropertyEditorModule>(TEXT("PropertyEditor"));
+		PropertyModule.RegisterCustomClassLayout(
+			UWWModToolsSettings::StaticClass()->GetFName(),
+			FOnGetDetailCustomizationInstance::CreateStatic(
+				&FWWModToolsSettingsCustomization::MakeInstance));
 	}
 
 	virtual void ShutdownModule() override
 	{
+		if (FPropertyEditorModule* PropertyModule =
+			FModuleManager::GetModulePtr<FPropertyEditorModule>(TEXT("PropertyEditor")))
+		{
+			PropertyModule->UnregisterCustomClassLayout(
+				UWWModToolsSettings::StaticClass()->GetFName());
+		}
+
 		UToolMenus::UnregisterOwner(this);
 
 		if (FContentBrowserModule* CB =

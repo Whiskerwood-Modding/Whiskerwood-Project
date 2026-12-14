@@ -33,6 +33,9 @@ namespace GameLaunchers
 {
 	const TCHAR* GetDisplayName(EWWGameLauncher Launcher);
 
+	// Launchers available on the current host platform.
+	TArray<EWWGameLauncher> GetSupportedLaunchers();
+
 	// Resolves the game's mods folder as a platform-formatted path.
 	bool ResolveModsFolder(
 		const FGameLauncherConfig& Config,
