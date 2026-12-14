@@ -13,6 +13,7 @@
 #include "Styling/SlateStyle.h"
 #include "Brushes/SlateImageBrush.h"
 #include "Interfaces/IPluginManager.h"
+#include "Misc/App.h"
 
 #include "NewModDialog.h"
 #include "ModActions.h"
@@ -78,10 +79,11 @@ private:
 		ToolbarEntry.StyleNameOverride = TEXT("CalloutToolbar");
 		PlaySection.AddEntry(ToolbarEntry);
 
-		// Pre-register the Platforms menu so TurnkeySupport does not populate Package Project / Cook Content,
-		// which do not build Whiskerwood mod paks and leave Windows-only materials in Saved/Cooked.
+		// In installed builds (the distributed modkit), UnrealGame is not shipped so standard
+		// Platforms packaging/launch actions cannot work. Pre-register the menu before TurnkeySupport
+		// populates it, while leaving source builds untouched.
 		static const FName PlatformsMenuName(TEXT("LevelEditor.MainMenu.Platforms"));
-		if (!ToolMenus->IsMenuRegistered(PlatformsMenuName))
+		if (FApp::IsEngineInstalled() && !ToolMenus->IsMenuRegistered(PlatformsMenuName))
 		{
 			UToolMenu* PlatformsMenu = ToolMenus->RegisterMenu(PlatformsMenuName);
 			FToolMenuSection& Section = PlatformsMenu->AddSection(
