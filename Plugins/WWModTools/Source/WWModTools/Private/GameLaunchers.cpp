@@ -157,6 +157,72 @@ namespace
 		OutTarget.ResolvedLauncher = EWWGameLauncher::GOG;
 		return true;
 	}
+
+	bool ResolveEpicWindows(FGameLaunchTarget& OutTarget, FString& OutError)
+	{
+		FString ProgramData = FPlatformMisc::GetEnvironmentVariable(TEXT("PROGRAMDATA"));
+		if (ProgramData.IsEmpty())
+		{
+			ProgramData = TEXT("C:\\ProgramData");
+		}
+
+		const FString ManifestsDir = ProgramData / TEXT("Epic/EpicGamesLauncher/Data/Manifests");
+		TArray<FString> Files;
+		IFileManager::Get().FindFiles(Files, *(ManifestsDir / TEXT("*.item")), true, false);
+		for (const FString& File : Files)
+		{
+			const TSharedPtr<FJsonObject> Item = ReadJsonFile(ManifestsDir / File);
+			if (!Item)
+			{
+				continue;
+			}
+
+			FString DisplayName, InstallLocation, LaunchExecutable;
+			Item->TryGetStringField(TEXT("DisplayName"), DisplayName);
+			Item->TryGetStringField(TEXT("InstallLocation"), InstallLocation);
+			Item->TryGetStringField(TEXT("LaunchExecutable"), LaunchExecutable);
+
+			const bool bMatches =
+				LaunchExecutable.EndsWith(GameExe)
+				|| DisplayName.Equals(TEXT("Whiskerwood"), ESearchCase::IgnoreCase)
+				|| (!InstallLocation.IsEmpty() && FPaths::FileExists(InstallLocation / GameExe));
+			if (!bMatches)
+			{
+				continue;
+			}
+
+			if (!ResolveWindowsModsFolder(OutTarget.ModsFolder, OutError))
+			{
+				return false;
+			}
+
+			FString CatalogNamespace, CatalogItemId, AppName;
+			Item->TryGetStringField(TEXT("CatalogNamespace"), CatalogNamespace);
+			Item->TryGetStringField(TEXT("CatalogItemId"), CatalogItemId);
+			Item->TryGetStringField(TEXT("AppName"), AppName);
+
+			if (!CatalogNamespace.IsEmpty() && !CatalogItemId.IsEmpty() && !AppName.IsEmpty())
+			{
+				OutTarget.Command = FString::Printf(
+					TEXT("com.epicgames.launcher://apps/%s%%3A%s%%3A%s?action=launch&silent=true"),
+					*CatalogNamespace, *CatalogItemId, *AppName);
+			}
+			else if (!InstallLocation.IsEmpty() && !LaunchExecutable.IsEmpty())
+			{
+				OutTarget.Command = FormatModsPath(InstallLocation / LaunchExecutable);
+			}
+			else
+			{
+				OutTarget.Command = FormatModsPath(InstallLocation / GameExe);
+			}
+
+			OutTarget.ResolvedLauncher = EWWGameLauncher::Epic;
+			return true;
+		}
+
+		OutError = TEXT("Epic Games install of Whiskerwood not found");
+		return false;
+	}
 #endif
 
 #if PLATFORM_LINUX
@@ -342,56 +408,91 @@ namespace
 		return Dirs;
 	}
 
+	bool ResolveHeroicGame(
+		const FString& ConfigDir,
+		const FString& Runner,
+		const FString& AppName,
+		FGameLaunchTarget& OutTarget,
+		FString& OutError)
+	{
+#if PLATFORM_WINDOWS
+		(void)ConfigDir;
+		if (!ResolveWindowsModsFolder(OutTarget.ModsFolder, OutError))
+		{
+			return false;
+		}
+#elif PLATFORM_LINUX
+		const TSharedPtr<FJsonObject> GameConfig = ReadJsonFile(ConfigDir / TEXT("GamesConfig") / (AppName + TEXT(".json")));
+		const TSharedPtr<FJsonObject>* Settings = nullptr;
+		FString Prefix;
+		if (!GameConfig || !GameConfig->TryGetObjectField(AppName, Settings) || !(*Settings)->TryGetStringField(TEXT("winePrefix"), Prefix) || Prefix.IsEmpty())
+		{
+			OutError = TEXT("Heroic Wine prefix not found for Whiskerwood");
+			return false;
+		}
+		OutTarget.ModsFolder = ModsFolderInPrefix(Prefix);
+#else
+		(void)ConfigDir;
+		OutError = TEXT("Heroic is not supported on this platform");
+		return false;
+#endif
+
+		OutTarget.ResolvedLauncher = EWWGameLauncher::Heroic;
+		OutTarget.Command = FString::Printf(TEXT("heroic://launch/%s/%s"), *Runner, *AppName);
+		return true;
+	}
+
 	bool ResolveHeroic(FGameLaunchTarget& OutTarget, FString& OutError)
 	{
 		for (const FString& Config : HeroicConfigDirs())
 		{
-			const TSharedPtr<FJsonObject> Installed = ReadJsonFile(Config / TEXT("gog_store/installed.json"));
-			const TArray<TSharedPtr<FJsonValue>>* Games = nullptr;
-			if (!Installed || !Installed->TryGetArrayField(TEXT("installed"), Games))
+			// GOG installs in Heroic
+			const TSharedPtr<FJsonObject> GogInstalled = ReadJsonFile(Config / TEXT("gog_store/installed.json"));
+			const TArray<TSharedPtr<FJsonValue>>* GogGames = nullptr;
+			if (GogInstalled && GogInstalled->TryGetArrayField(TEXT("installed"), GogGames))
 			{
-				continue;
+				for (const TSharedPtr<FJsonValue>& Game : *GogGames)
+				{
+					const TSharedPtr<FJsonObject>* Fields = nullptr;
+					FString AppName, InstallPath;
+					if (!Game->TryGetObject(Fields)
+						|| !(*Fields)->TryGetStringField(TEXT("appName"), AppName)
+						|| !(*Fields)->TryGetStringField(TEXT("install_path"), InstallPath))
+					{
+						continue;
+					}
+
+					if (AppName == GogProductId || FPaths::FileExists(InstallPath / GameExe))
+					{
+						return ResolveHeroicGame(Config, TEXT("gog"), AppName, OutTarget, OutError);
+					}
+				}
 			}
 
-			for (const TSharedPtr<FJsonValue>& Game : *Games)
+			// Epic (Legendary) installs in Heroic
+			const TSharedPtr<FJsonObject> EpicInstalled = ReadJsonFile(Config / TEXT("legendaryConfig/legendary/installed.json"));
+			if (EpicInstalled)
 			{
-				const TSharedPtr<FJsonObject>* Fields = nullptr;
-				FString AppName, InstallPath;
-				if (!Game->TryGetObject(Fields)
-					|| !(*Fields)->TryGetStringField(TEXT("appName"), AppName)
-					|| !(*Fields)->TryGetStringField(TEXT("install_path"), InstallPath))
+				for (const auto& Entry : EpicInstalled->Values)
 				{
-					continue;
-				}
+					const TSharedPtr<FJsonObject>* Fields = nullptr;
+					if (!Entry.Value.IsValid() || !Entry.Value->TryGetObject(Fields))
+					{
+						continue;
+					}
 
-				if (AppName != GogProductId && !FPaths::FileExists(InstallPath / GameExe))
-				{
-					continue;
-				}
+					FString InstallPath, Executable, Title;
+					(*Fields)->TryGetStringField(TEXT("install_path"), InstallPath);
+					(*Fields)->TryGetStringField(TEXT("executable"), Executable);
+					(*Fields)->TryGetStringField(TEXT("title"), Title);
 
-#if PLATFORM_WINDOWS
-				if (!ResolveWindowsModsFolder(OutTarget.ModsFolder, OutError))
-				{
-					return false;
+					if (Executable.EndsWith(GameExe)
+						|| Title.Equals(TEXT("Whiskerwood"), ESearchCase::IgnoreCase)
+						|| (!InstallPath.IsEmpty() && FPaths::FileExists(InstallPath / GameExe)))
+					{
+						return ResolveHeroicGame(Config, TEXT("legendary"), FString(*Entry.Key), OutTarget, OutError);
+					}
 				}
-#elif PLATFORM_LINUX
-				const TSharedPtr<FJsonObject> GameConfig = ReadJsonFile(Config / TEXT("GamesConfig") / (AppName + TEXT(".json")));
-				const TSharedPtr<FJsonObject>* Settings = nullptr;
-				FString Prefix;
-				if (!GameConfig || !GameConfig->TryGetObjectField(AppName, Settings) || !(*Settings)->TryGetStringField(TEXT("winePrefix"), Prefix) || Prefix.IsEmpty())
-				{
-					OutError = TEXT("Heroic Wine prefix not found for Whiskerwood");
-					return false;
-				}
-				OutTarget.ModsFolder = ModsFolderInPrefix(Prefix);
-#else
-				OutError = TEXT("Heroic is not supported on this platform");
-				return false;
-#endif
-
-				OutTarget.ResolvedLauncher = EWWGameLauncher::Heroic;
-				OutTarget.Command = FString::Printf(TEXT("heroic://launch/gog/%s"), *AppName);
-				return true;
 			}
 		}
 
@@ -434,6 +535,16 @@ namespace
 #endif
 	}
 
+	bool ResolveEpic(FGameLaunchTarget& OutTarget, FString& OutError)
+	{
+#if PLATFORM_WINDOWS
+		return ResolveEpicWindows(OutTarget, OutError);
+#else
+		OutError = TEXT("Epic Games is only supported on Windows");
+		return false;
+#endif
+	}
+
 	bool ResolveLutris(FGameLaunchTarget& OutTarget, FString& OutError)
 	{
 #if PLATFORM_LINUX
@@ -453,6 +564,10 @@ namespace
 		}
 #if PLATFORM_WINDOWS
 		if (ResolveGog(OutTarget, IgnoredError))
+		{
+			return true;
+		}
+		if (ResolveEpic(OutTarget, IgnoredError))
 		{
 			return true;
 		}
@@ -559,6 +674,7 @@ const TCHAR* GameLaunchers::GetDisplayName(EWWGameLauncher Launcher)
 	case EWWGameLauncher::Auto:   return TEXT("Auto");
 	case EWWGameLauncher::Steam:  return TEXT("Steam");
 	case EWWGameLauncher::GOG:    return TEXT("GOG Galaxy");
+	case EWWGameLauncher::Epic:   return TEXT("Epic Games");
 	case EWWGameLauncher::Heroic: return TEXT("Heroic");
 	case EWWGameLauncher::Lutris: return TEXT("Lutris");
 	case EWWGameLauncher::Custom: return TEXT("Custom");
@@ -573,6 +689,7 @@ TArray<EWWGameLauncher> GameLaunchers::GetSupportedLaunchers()
 		EWWGameLauncher::Steam,
 #if PLATFORM_WINDOWS
 		EWWGameLauncher::GOG,
+		EWWGameLauncher::Epic,
 #endif
 #if PLATFORM_WINDOWS || PLATFORM_LINUX
 		EWWGameLauncher::Heroic,
@@ -633,6 +750,8 @@ bool GameLaunchers::ResolveLaunch(
 		return ResolveSteam(/*bRequireDetected=*/false, OutTarget, OutError);
 	case EWWGameLauncher::GOG:
 		return ResolveGog(OutTarget, OutError);
+	case EWWGameLauncher::Epic:
+		return ResolveEpic(OutTarget, OutError);
 	case EWWGameLauncher::Heroic:
 		return ResolveHeroic(OutTarget, OutError);
 	case EWWGameLauncher::Lutris:

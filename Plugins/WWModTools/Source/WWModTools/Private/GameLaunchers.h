@@ -9,6 +9,7 @@ enum class EWWGameLauncher : uint8
 	Auto    UMETA(DisplayName="Auto"),
 	Steam   UMETA(DisplayName="Steam"),
 	GOG     UMETA(DisplayName="GOG Galaxy"),
+	Epic    UMETA(DisplayName="Epic Games"),
 	Heroic  UMETA(DisplayName="Heroic"),
 	Lutris  UMETA(DisplayName="Lutris"),
 	Custom  UMETA(DisplayName="Custom"),

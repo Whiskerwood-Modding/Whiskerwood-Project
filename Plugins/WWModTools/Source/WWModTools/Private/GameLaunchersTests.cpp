@@ -73,6 +73,7 @@ bool FWWGameLaunchersLinuxTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("Linux supports Lutris"), Supported.Contains(EWWGameLauncher::Lutris));
 		TestTrue(TEXT("Linux supports Custom"), Supported.Contains(EWWGameLauncher::Custom));
 		TestFalse(TEXT("Linux excludes GOG Galaxy"), Supported.Contains(EWWGameLauncher::GOG));
+		TestFalse(TEXT("Linux excludes Epic Games"), Supported.Contains(EWWGameLauncher::Epic));
 	}
 
 	// 1. Empty HOME: all detected launchers fail cleanly, GOG reports Windows-only
@@ -97,6 +98,10 @@ bool FWWGameLaunchersLinuxTest::RunTest(const FString& Parameters)
 		Config.Launcher = EWWGameLauncher::GOG;
 		TestFalse(TEXT("GOG fails on Linux"), GameLaunchers::ResolveModsFolder(Config, ModsFolder, Resolved, Error));
 		TestEqual(TEXT("GOG Linux error"), Error, FString(TEXT("GOG Galaxy is only supported on Windows")));
+
+		Config.Launcher = EWWGameLauncher::Epic;
+		TestFalse(TEXT("Epic fails on Linux"), GameLaunchers::ResolveModsFolder(Config, ModsFolder, Resolved, Error));
+		TestEqual(TEXT("Epic Linux error"), Error, FString(TEXT("Epic Games is only supported on Windows")));
 	}
 
 	// 2. Steam secondary library via libraryfolders.vdf + Proton prefix
@@ -192,6 +197,21 @@ bool FWWGameLaunchersLinuxTest::RunTest(const FString& Parameters)
 		Config.Launcher = EWWGameLauncher::Heroic;
 		TestTrue(TEXT("Flatpak Heroic resolves"), GameLaunchers::ResolveLaunch(Config, Target, Error));
 		TestEqual(TEXT("Flatpak Heroic mods folder"), Target.ModsFolder, HeroicSaved / TEXT("mods"));
+
+		// Epic (Legendary) install in Heroic
+		Mock.ClearHome();
+		IFileManager::Get().MakeDirectory(*HeroicSaved, true);
+		WriteTextFile(
+			HeroicConfig / TEXT("legendaryConfig/legendary/installed.json"),
+			TEXT("{\"WhiskerwoodEpicApp\":{\"install_path\":\"/games/Whiskerwood\",\"executable\":\"Whiskerwood.exe\",\"title\":\"Whiskerwood\"}}"));
+		WriteTextFile(
+			HeroicConfig / TEXT("GamesConfig/WhiskerwoodEpicApp.json"),
+			FString::Printf(TEXT("{\"WhiskerwoodEpicApp\":{\"winePrefix\":\"%s\"}}"), *HeroicPrefix));
+
+		Config.Launcher = EWWGameLauncher::Heroic;
+		TestTrue(TEXT("Heroic Epic (Legendary) resolves"), GameLaunchers::ResolveLaunch(Config, Target, Error));
+		TestEqual(TEXT("Heroic Epic launch command"), Target.Command, FString(TEXT("heroic://launch/legendary/WhiskerwoodEpicApp")));
+		TestEqual(TEXT("Heroic Epic mods folder"), Target.ModsFolder, HeroicSaved / TEXT("mods"));
 	}
 
 	// 5. Lutris (native + Flatpak)
@@ -406,11 +426,14 @@ bool FWWGameLaunchersWindowsTest::RunTest(const FString& Parameters)
 	FScopedWinTempDir Temp;
 	const FString MockLocalAppData = Temp.Dir / TEXT("LocalAppData");
 	const FString MockAppData = Temp.Dir / TEXT("AppData");
+	const FString MockProgramData = Temp.Dir / TEXT("ProgramData");
 	IFileManager::Get().MakeDirectory(*MockLocalAppData, true);
 	IFileManager::Get().MakeDirectory(*MockAppData, true);
+	IFileManager::Get().MakeDirectory(*MockProgramData, true);
 
 	FScopedWinEnvVar LocalAppDataGuard(TEXT("LOCALAPPDATA"), MockLocalAppData);
 	FScopedWinEnvVar AppDataGuard(TEXT("APPDATA"), MockAppData);
+	FScopedWinEnvVar ProgramDataGuard(TEXT("PROGRAMDATA"), MockProgramData);
 
 	FString ExpectedModsFolder = FPaths::ConvertRelativePathToFull(MockLocalAppData / TEXT("Whiskerwood/Saved/mods"));
 	FPaths::MakePlatformFilename(ExpectedModsFolder);
@@ -421,6 +444,7 @@ bool FWWGameLaunchersWindowsTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("Windows supports Auto"), Supported.Contains(EWWGameLauncher::Auto));
 		TestTrue(TEXT("Windows supports Steam"), Supported.Contains(EWWGameLauncher::Steam));
 		TestTrue(TEXT("Windows supports GOG Galaxy"), Supported.Contains(EWWGameLauncher::GOG));
+		TestTrue(TEXT("Windows supports Epic Games"), Supported.Contains(EWWGameLauncher::Epic));
 		TestTrue(TEXT("Windows supports Heroic"), Supported.Contains(EWWGameLauncher::Heroic));
 		TestTrue(TEXT("Windows supports Custom"), Supported.Contains(EWWGameLauncher::Custom));
 		TestFalse(TEXT("Windows excludes Lutris"), Supported.Contains(EWWGameLauncher::Lutris));
@@ -470,6 +494,38 @@ bool FWWGameLaunchersWindowsTest::RunTest(const FString& Parameters)
 		TestEqual(TEXT("Heroic resolved launcher"), Target.ResolvedLauncher, EWWGameLauncher::Heroic);
 		TestEqual(TEXT("Heroic launch command"), Target.Command, FString(TEXT("heroic://launch/gog/1924240273")));
 		TestEqual(TEXT("Heroic mods folder"), Target.ModsFolder, ExpectedModsFolder);
+
+		// Epic (Legendary) install in Heroic on Windows
+		IFileManager::Get().Delete(*(MockAppData / TEXT("heroic/gog_store/installed.json")));
+		WriteWinTextFile(
+			MockAppData / TEXT("heroic/legendaryConfig/legendary/installed.json"),
+			TEXT("{\"WhiskerwoodEpicApp\":{\"install_path\":\"C:\\\\Games\\\\Whiskerwood\",\"executable\":\"Whiskerwood.exe\",\"title\":\"Whiskerwood\"}}"));
+
+		TestTrue(TEXT("Heroic Epic resolves on Windows"), GameLaunchers::ResolveLaunch(Config, Target, Error));
+		TestEqual(TEXT("Heroic Epic launch command"), Target.Command, FString(TEXT("heroic://launch/legendary/WhiskerwoodEpicApp")));
+		TestEqual(TEXT("Heroic Epic mods folder"), Target.ModsFolder, ExpectedModsFolder);
+	}
+
+	// 3b. Epic Games Launcher on Windows via %PROGRAMDATA%\Epic\EpicGamesLauncher\Data\Manifests\*.item
+	{
+		FGameLauncherConfig Config;
+		Config.Launcher = EWWGameLauncher::Epic;
+		FGameLaunchTarget Target;
+		FString Error;
+		TestFalse(TEXT("Epic fails when not installed"), GameLaunchers::ResolveLaunch(Config, Target, Error));
+		TestEqual(TEXT("Epic missing error"), Error, FString(TEXT("Epic Games install of Whiskerwood not found")));
+
+		WriteWinTextFile(
+			MockProgramData / TEXT("Epic/EpicGamesLauncher/Data/Manifests/whiskerwood.item"),
+			TEXT("{\"DisplayName\":\"Whiskerwood\",\"InstallLocation\":\"C:\\\\Games\\\\Whiskerwood\",\"LaunchExecutable\":\"Whiskerwood.exe\",\"CatalogNamespace\":\"ns123\",\"CatalogItemId\":\"item456\",\"AppName\":\"app789\"}"));
+
+		TestTrue(TEXT("Epic resolves on Windows"), GameLaunchers::ResolveLaunch(Config, Target, Error));
+		TestEqual(TEXT("Epic resolved launcher"), Target.ResolvedLauncher, EWWGameLauncher::Epic);
+		TestEqual(
+			TEXT("Epic launch command"),
+			Target.Command,
+			FString(TEXT("com.epicgames.launcher://apps/ns123%3Aitem456%3Aapp789?action=launch&silent=true")));
+		TestEqual(TEXT("Epic mods folder"), Target.ModsFolder, ExpectedModsFolder);
 	}
 
 	// 4. GOG Galaxy on Windows via registry (GalaxyClient.exe and direct exe fallback)
