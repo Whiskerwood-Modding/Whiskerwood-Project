@@ -282,4 +282,293 @@ bool FWWGameLaunchersLinuxTest::RunTest(const FString& Parameters)
 }
 
 #endif // PLATFORM_LINUX
+
+#if PLATFORM_WINDOWS
+#include <cstdlib>
+#include "Windows/AllowWindowsPlatformTypes.h"
+#include "Windows/WindowsHWrapper.h"
+#include "Windows/HideWindowsPlatformTypes.h"
+
+namespace
+{
+	struct FScopedWinEnvVar
+	{
+		FString Name;
+		FString OldValue;
+
+		FScopedWinEnvVar(const TCHAR* InName, const FString& NewValue)
+			: Name(InName)
+			, OldValue(FPlatformMisc::GetEnvironmentVariable(InName))
+		{
+			_wputenv_s(*Name, *NewValue);
+		}
+
+		~FScopedWinEnvVar()
+		{
+			_wputenv_s(*Name, *OldValue);
+		}
+	};
+
+	struct FScopedWinTempDir
+	{
+		FString Dir;
+
+		FScopedWinTempDir()
+		{
+			Dir = FPaths::ConvertRelativePathToFull(
+				FPaths::Combine(
+					FPlatformProcess::UserTempDir(),
+					FString::Printf(TEXT("ww-launchers-test-%s"), *FGuid::NewGuid().ToString(EGuidFormats::Digits))));
+			FPaths::MakePlatformFilename(Dir);
+			IFileManager::Get().MakeDirectory(*Dir, true);
+		}
+
+		~FScopedWinTempDir()
+		{
+			IFileManager::Get().DeleteDirectory(*Dir, false, true);
+		}
+	};
+
+	bool WriteWinTextFile(const FString& Path, const FString& Content)
+	{
+		IFileManager::Get().MakeDirectory(*FPaths::GetPath(Path), true);
+		return FFileHelper::SaveStringToFile(Content, *Path, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+	}
+
+	struct FScopedHklmString
+	{
+		FString SubKey;
+		FString ValueName;
+		bool bCreatedKey = false;
+		bool bHadOldValue = false;
+		FString OldValue;
+		bool bValid = false;
+
+		FScopedHklmString(const FString& InSubKey, const FString& InValueName, const FString& NewValue)
+			: SubKey(InSubKey)
+			, ValueName(InValueName)
+		{
+			bHadOldValue = FWindowsPlatformMisc::QueryRegKey(HKEY_LOCAL_MACHINE, *SubKey, *ValueName, OldValue);
+
+			HKEY Key = nullptr;
+			DWORD Disposition = 0;
+			if (RegCreateKeyExW(
+				HKEY_LOCAL_MACHINE, *SubKey, 0, nullptr, 0, KEY_SET_VALUE, nullptr, &Key, &Disposition) == ERROR_SUCCESS)
+			{
+				bCreatedKey = (Disposition == REG_CREATED_NEW_KEY);
+				const DWORD ByteSize = static_cast<DWORD>((NewValue.Len() + 1) * sizeof(TCHAR));
+				bValid = RegSetValueExW(
+					Key, *ValueName, 0, REG_SZ, reinterpret_cast<const BYTE*>(*NewValue), ByteSize) == ERROR_SUCCESS;
+				RegCloseKey(Key);
+			}
+		}
+
+		~FScopedHklmString()
+		{
+			if (!bValid)
+			{
+				return;
+			}
+			if (bCreatedKey)
+			{
+				RegDeleteKeyW(HKEY_LOCAL_MACHINE, *SubKey);
+			}
+			else if (bHadOldValue)
+			{
+				HKEY Key = nullptr;
+				if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, *SubKey, 0, KEY_SET_VALUE, &Key) == ERROR_SUCCESS)
+				{
+					const DWORD ByteSize = static_cast<DWORD>((OldValue.Len() + 1) * sizeof(TCHAR));
+					RegSetValueExW(Key, *ValueName, 0, REG_SZ, reinterpret_cast<const BYTE*>(*OldValue), ByteSize);
+					RegCloseKey(Key);
+				}
+			}
+			else
+			{
+				HKEY Key = nullptr;
+				if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, *SubKey, 0, KEY_SET_VALUE, &Key) == ERROR_SUCCESS)
+				{
+					RegDeleteValueW(Key, *ValueName);
+					RegCloseKey(Key);
+				}
+			}
+		}
+	};
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FWWGameLaunchersWindowsTest,
+	"WWModTools.GameLaunchers.Windows",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FWWGameLaunchersWindowsTest::RunTest(const FString& Parameters)
+{
+	FScopedWinTempDir Temp;
+	const FString MockLocalAppData = Temp.Dir / TEXT("LocalAppData");
+	const FString MockAppData = Temp.Dir / TEXT("AppData");
+	IFileManager::Get().MakeDirectory(*MockLocalAppData, true);
+	IFileManager::Get().MakeDirectory(*MockAppData, true);
+
+	FScopedWinEnvVar LocalAppDataGuard(TEXT("LOCALAPPDATA"), MockLocalAppData);
+	FScopedWinEnvVar AppDataGuard(TEXT("APPDATA"), MockAppData);
+
+	FString ExpectedModsFolder = FPaths::ConvertRelativePathToFull(MockLocalAppData / TEXT("Whiskerwood/Saved/mods"));
+	FPaths::MakePlatformFilename(ExpectedModsFolder);
+
+	// 0. Supported launchers on Windows exclude Linux-only Lutris
+	{
+		const TArray<EWWGameLauncher> Supported = GameLaunchers::GetSupportedLaunchers();
+		TestTrue(TEXT("Windows supports Auto"), Supported.Contains(EWWGameLauncher::Auto));
+		TestTrue(TEXT("Windows supports Steam"), Supported.Contains(EWWGameLauncher::Steam));
+		TestTrue(TEXT("Windows supports GOG Galaxy"), Supported.Contains(EWWGameLauncher::GOG));
+		TestTrue(TEXT("Windows supports Heroic"), Supported.Contains(EWWGameLauncher::Heroic));
+		TestTrue(TEXT("Windows supports Custom"), Supported.Contains(EWWGameLauncher::Custom));
+		TestFalse(TEXT("Windows excludes Lutris"), Supported.Contains(EWWGameLauncher::Lutris));
+	}
+
+	// 1. Lutris fails cleanly on Windows
+	{
+		FGameLauncherConfig Config;
+		Config.Launcher = EWWGameLauncher::Lutris;
+		FString ModsFolder, Error;
+		EWWGameLauncher Resolved = EWWGameLauncher::Auto;
+		TestFalse(TEXT("Lutris fails on Windows"), GameLaunchers::ResolveModsFolder(Config, ModsFolder, Resolved, Error));
+		TestEqual(TEXT("Lutris Windows error"), Error, FString(TEXT("Lutris is only supported on Linux")));
+	}
+
+	// 2. Explicit Steam resolves %LOCALAPPDATA%\Whiskerwood\Saved\mods and steam:// URL
+	{
+		FGameLauncherConfig Config;
+		Config.Launcher = EWWGameLauncher::Steam;
+		FGameLaunchTarget Target;
+		FString Error;
+		TestTrue(TEXT("Steam resolves on Windows"), GameLaunchers::ResolveLaunch(Config, Target, Error));
+		TestEqual(TEXT("Steam resolved launcher"), Target.ResolvedLauncher, EWWGameLauncher::Steam);
+		TestEqual(TEXT("Steam launch command"), Target.Command, FString(TEXT("steam://rungameid/2489330")));
+		TestEqual(TEXT("Steam mods folder"), Target.ModsFolder, ExpectedModsFolder);
+
+		UWWModToolsSettings* Settings = NewObject<UWWModToolsSettings>();
+		Settings->Launcher = EWWGameLauncher::Steam;
+		Settings->RefreshModsFolderPreview();
+		TestEqual(TEXT("Steam settings preview"), Settings->ModsFolderPreview, ExpectedModsFolder);
+	}
+
+	// 3. Heroic on Windows via %APPDATA%\heroic\gog_store\installed.json
+	{
+		FGameLauncherConfig Config;
+		Config.Launcher = EWWGameLauncher::Heroic;
+		FGameLaunchTarget Target;
+		FString Error;
+		TestFalse(TEXT("Heroic fails when not installed"), GameLaunchers::ResolveLaunch(Config, Target, Error));
+		TestEqual(TEXT("Heroic missing error"), Error, FString(TEXT("Heroic install of Whiskerwood not found")));
+
+		WriteWinTextFile(
+			MockAppData / TEXT("heroic/gog_store/installed.json"),
+			TEXT("{\"installed\":[{\"appName\":\"1924240273\",\"install_path\":\"C:\\\\Games\\\\Whiskerwood\"}]}"));
+
+		TestTrue(TEXT("Heroic resolves on Windows"), GameLaunchers::ResolveLaunch(Config, Target, Error));
+		TestEqual(TEXT("Heroic resolved launcher"), Target.ResolvedLauncher, EWWGameLauncher::Heroic);
+		TestEqual(TEXT("Heroic launch command"), Target.Command, FString(TEXT("heroic://launch/gog/1924240273")));
+		TestEqual(TEXT("Heroic mods folder"), Target.ModsFolder, ExpectedModsFolder);
+	}
+
+	// 4. GOG Galaxy on Windows via registry (GalaxyClient.exe and direct exe fallback)
+	{
+		const FString GogInstallDir = Temp.Dir / TEXT("GogWhiskerwood");
+		const FString GogClientDir = Temp.Dir / TEXT("GogGalaxy");
+		FString ExpectedExe = FPaths::ConvertRelativePathToFull(GogInstallDir / TEXT("Whiskerwood.exe"));
+		FPaths::MakePlatformFilename(ExpectedExe);
+		FString ExpectedGalaxy = FPaths::ConvertRelativePathToFull(GogClientDir / TEXT("GalaxyClient.exe"));
+		FPaths::MakePlatformFilename(ExpectedGalaxy);
+
+		WriteWinTextFile(ExpectedExe, TEXT(""));
+
+		FScopedHklmString GameKey(
+			TEXT("SOFTWARE\\WOW6432Node\\GOG.com\\Games\\1924240273"),
+			TEXT("path"),
+			GogInstallDir);
+		if (GameKey.bValid)
+		{
+			FScopedHklmString ClientKey(
+				TEXT("SOFTWARE\\WOW6432Node\\GOG.com\\GalaxyClient\\paths"),
+				TEXT("client"),
+				GogClientDir);
+
+			FGameLauncherConfig Config;
+			Config.Launcher = EWWGameLauncher::GOG;
+			FGameLaunchTarget Target;
+			FString Error;
+
+			// Without GalaxyClient.exe: falls back to Whiskerwood.exe directly
+			TestTrue(TEXT("GOG resolves without GalaxyClient.exe"), GameLaunchers::ResolveLaunch(Config, Target, Error));
+			TestEqual(TEXT("GOG resolved launcher"), Target.ResolvedLauncher, EWWGameLauncher::GOG);
+			TestEqual(TEXT("GOG mods folder"), Target.ModsFolder, ExpectedModsFolder);
+			TestEqual(TEXT("GOG fallback exe"), Target.Command, ExpectedExe);
+			TestTrue(TEXT("GOG fallback args empty"), Target.Args.IsEmpty());
+
+			// With GalaxyClient.exe: launches through GalaxyClient.exe
+			WriteWinTextFile(ExpectedGalaxy, TEXT(""));
+			TestTrue(TEXT("GOG resolves with GalaxyClient.exe"), GameLaunchers::ResolveLaunch(Config, Target, Error));
+			TestEqual(TEXT("GOG GalaxyClient exe"), Target.Command, ExpectedGalaxy);
+			TestEqual(
+				TEXT("GOG GalaxyClient args"),
+				Target.Args,
+				FString::Printf(TEXT("/command=runGame /gameId=1924240273 /path=\"%s\""), *GogInstallDir));
+		}
+		else
+		{
+			AddInfo(TEXT("Skipped HKLM GOG registry mock (not running elevated)"));
+		}
+	}
+
+	// 5. Custom launcher (empty, folder-only, missing exe, URI, real .bat script with spaces and args)
+	{
+		FGameLauncherConfig Config;
+		Config.Launcher = EWWGameLauncher::Custom;
+		FString ModsFolder, Error;
+		EWWGameLauncher Resolved = EWWGameLauncher::Auto;
+		FGameLaunchTarget Target;
+
+		TestFalse(TEXT("Custom mods folder fails when empty"), GameLaunchers::ResolveModsFolder(Config, ModsFolder, Resolved, Error));
+		TestEqual(TEXT("Custom mods folder error"), Error, FString(TEXT("Custom mods folder is not set")));
+
+		TestFalse(TEXT("Custom launch fails when empty"), GameLaunchers::ResolveLaunch(Config, Target, Error));
+		TestEqual(TEXT("Custom launch error"), Error, FString(TEXT("Custom launch command is not set")));
+
+		FString CustomMods = FPaths::ConvertRelativePathToFull(Temp.Dir / TEXT("custom-mods"));
+		FPaths::MakePlatformFilename(CustomMods);
+		Config.CustomModsFolder = CustomMods;
+		TestTrue(TEXT("Custom mods folder works without launch command"), GameLaunchers::ResolveModsFolder(Config, ModsFolder, Resolved, Error));
+		TestEqual(TEXT("Custom mods folder value"), ModsFolder, CustomMods);
+
+		Config.CustomLaunchCommand = Temp.Dir / TEXT("does-not-exist.bat");
+		TestFalse(TEXT("Custom missing binary fails on Launch"), GameLaunchers::Launch(Config, Error));
+		TestTrue(TEXT("Missing binary error mentions command"), Error.StartsWith(TEXT("Launch command not found:")));
+
+		Config.CustomLaunchCommand = TEXT("steam://rungameid/2489330");
+		TestTrue(TEXT("Custom URI resolves"), GameLaunchers::ResolveLaunch(Config, Target, Error));
+		TestEqual(TEXT("Custom URI command"), Target.Command, FString(TEXT("steam://rungameid/2489330")));
+
+		FString ScriptPath = FPaths::ConvertRelativePathToFull(Temp.Dir / TEXT("dir with spaces/run game.bat"));
+		FPaths::MakePlatformFilename(ScriptPath);
+		FString MarkerPath = FPaths::ConvertRelativePathToFull(Temp.Dir / TEXT("launched.txt"));
+		FPaths::MakePlatformFilename(MarkerPath);
+		WriteWinTextFile(ScriptPath, FString::Printf(TEXT("@echo off\r\necho %%*>\"%s\"\r\n"), *MarkerPath));
+
+		Config.CustomLaunchCommand = FString::Printf(TEXT("\"%s\" --foo bar"), *ScriptPath);
+		TestTrue(TEXT("Custom .bat script launches"), GameLaunchers::Launch(Config, Error));
+
+		FString MarkerText;
+		for (int32 i = 0; i < 60 && !FPaths::FileExists(MarkerPath); ++i)
+		{
+			FPlatformProcess::Sleep(0.05f);
+		}
+		TestTrue(TEXT("Custom .bat script wrote marker file"), FFileHelper::LoadFileToString(MarkerText, *MarkerPath));
+		TestEqual(TEXT("Custom .bat script received args"), MarkerText.TrimStartAndEnd(), FString(TEXT("--foo bar")));
+	}
+
+	return true;
+}
+
+#endif // PLATFORM_WINDOWS
 #endif // WITH_DEV_AUTOMATION_TESTS
