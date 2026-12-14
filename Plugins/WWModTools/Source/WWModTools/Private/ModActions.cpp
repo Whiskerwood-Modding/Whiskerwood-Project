@@ -1088,34 +1088,27 @@ void ModActions::ClearCookCache()
 {
 	const EAppReturnType::Type Choice = FMessageDialog::Open(
 		EAppMsgType::YesNo,
-		FText::FromString(TEXT("Delete Saved/Cooked and Saved/StagedBuilds?\n\nThe next mod cook will be a clean cook.")));
+		FText::FromString(TEXT("Delete Saved/Cooked?\n\nThe next mod cook will be a clean cook.")));
 	if (Choice != EAppReturnType::Yes)
 	{
 		return;
 	}
 
 	IFileManager& FM = IFileManager::Get();
-	const FString SavedDir = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir());
-	const FString CookedDir = SavedDir / TEXT("Cooked");
-	const FString StagedDir = SavedDir / TEXT("StagedBuilds");
+	const FString CookedDir = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()) / TEXT("Cooked");
 
-	bool bAllOk = true;
+	bool bOk = true;
 	if (FM.DirectoryExists(*CookedDir) && !FM.DeleteDirectory(*CookedDir, false, true))
 	{
 		UE_LOG(LogWWModTools, Warning, TEXT("Failed to remove %s"), *CookedDir);
-		bAllOk = false;
-	}
-	if (FM.DirectoryExists(*StagedDir) && !FM.DeleteDirectory(*StagedDir, false, true))
-	{
-		UE_LOG(LogWWModTools, Warning, TEXT("Failed to remove %s"), *StagedDir);
-		bAllOk = false;
+		bOk = false;
 	}
 
 	ShowNotification(
-		bAllOk
+		bOk
 			? TEXT("Cook cache cleared")
-			: TEXT("Could not clear all cook cache folders. Is a cook running?"),
-		bAllOk);
+			: TEXT("Could not clear Saved/Cooked. Is a cook running?"),
+		bOk);
 }
 
 void ModActions::InstallMod(const FString& ModName)

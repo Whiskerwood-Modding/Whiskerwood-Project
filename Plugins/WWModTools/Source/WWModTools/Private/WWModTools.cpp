@@ -264,7 +264,7 @@ private:
 
 			Builder.AddMenuEntry(
 				FText::FromString(TEXT("Clear Cook Cache...")),
-				FText::FromString(TEXT("Delete Saved/Cooked and Saved/StagedBuilds so the next cook starts clean")),
+				FText::FromString(TEXT("Delete Saved/Cooked so the next cook starts clean")),
 				FSlateIcon(FAppStyle::GetAppStyleSetName(), TEXT("Icons.Delete")),
 				FUIAction(FExecuteAction::CreateStatic(&ModActions::ClearCookCache)));
 
