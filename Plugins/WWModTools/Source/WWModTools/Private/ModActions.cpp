@@ -770,10 +770,10 @@ static bool PrepareModCook(
 			" -cook -stage -pak -SkipStagingTargets"
 			" -ChunksToPak=pakchunk%d"
 			" -archive -archivedirectory=\"%s\""
-			" -nocompileeditor -installed -iterativecooking -cookincremental"
+			" -nocompileeditor -nocompileuat -installed -iterativecooking -cookincremental"
 			" -nop4 -utf8output -unattended"
 			" -WaitForUATMutex"
-			" -AdditionalCookerOptions=\"-ExtraMaterialPlatforms=Mac\""),
+			" -AdditionalCookerOptions=\"-ExtraMaterialPlatforms=Mac -notraceserver -NoAssetRegistryCacheWrite -fastexit\""),
 		*ProjectPath, OutJob.ChunkId, *OutputDir);
 	return true;
 }
