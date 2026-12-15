@@ -15,7 +15,9 @@
 #include "Brushes/SlateImageBrush.h"
 #include "Interfaces/IPluginManager.h"
 #include "Misc/App.h"
+#include "Misc/CoreDelegates.h"
 
+#include "CookServer.h"
 #include "GameLaunchers.h"
 #include "NewModDialog.h"
 #include "ModActions.h"
@@ -40,6 +42,8 @@ public:
 		PathExtenderHandle = Extender.GetHandle();
 		CBModule.GetAllPathViewContextMenuExtenders().Add(MoveTemp(Extender));
 
+		PreExitHandle = FCoreDelegates::OnPreExit.AddStatic(&CookServer::Shutdown);
+
 		FPropertyEditorModule& PropertyModule =
 			FModuleManager::LoadModuleChecked<FPropertyEditorModule>(TEXT("PropertyEditor"));
 		PropertyModule.RegisterCustomClassLayout(
@@ -50,6 +54,9 @@ public:
 
 	virtual void ShutdownModule() override
 	{
+		FCoreDelegates::OnPreExit.Remove(PreExitHandle);
+		CookServer::Shutdown();
+
 		if (FPropertyEditorModule* PropertyModule =
 			FModuleManager::GetModulePtr<FPropertyEditorModule>(TEXT("PropertyEditor")))
 		{
@@ -333,6 +340,7 @@ private:
 	}
 
 	FDelegateHandle PathExtenderHandle;
+	FDelegateHandle PreExitHandle;
 	TSharedPtr<FSlateStyleSet> StyleSet;
 };
 

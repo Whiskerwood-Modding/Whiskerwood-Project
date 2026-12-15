@@ -1,4 +1,5 @@
 #include "ModActions.h"
+#include "CookServer.h"
 #include "GameLaunchers.h"
 #include "WWModToolsSettings.h"
 
@@ -663,7 +664,8 @@ static bool PrepareModCook(
 	const FString& ModName,
 	FModCookJob& OutJob,
 	FString& OutError,
-	const FString* ExportRoot = nullptr)
+	const FString* ExportRoot = nullptr,
+	bool bRequireRunUAT = false)
 {
 	OutJob = FModCookJob();
 	OutJob.ModName = ModName;
@@ -678,17 +680,22 @@ static bool PrepareModCook(
 		return false;
 	}
 
-	OutJob.RunUAT = GetRunUATPath();
-	if (OutJob.RunUAT.IsEmpty())
-	{
-		OutError = TEXT("RunUAT not found. Check Whiskerwood Mod Tools settings");
-		return false;
-	}
-
 	OutJob.ChunkId = GetChunkIdForMod(ModName);
 	if (OutJob.ChunkId < 0)
 	{
 		OutError = FString::Printf(TEXT("Cannot find PAL_%s or its ChunkID"), *ModName);
+		return false;
+	}
+
+	if (!bRequireRunUAT)
+	{
+		return true;
+	}
+
+	OutJob.RunUAT = GetRunUATPath();
+	if (OutJob.RunUAT.IsEmpty())
+	{
+		OutError = TEXT("RunUAT not found. Check Whiskerwood Mod Tools settings");
 		return false;
 	}
 
@@ -857,6 +864,36 @@ static bool RunModCook(
 	return true;
 }
 
+static bool RunModCookWithServer(
+	const FModCookJob& Job,
+	TFunctionRef<void(const FString&)> OnStatus,
+	const TAtomic<bool>* CancelFlag,
+	int32& OutInstalled,
+	FString& OutError)
+{
+	OutInstalled = 0;
+
+	if (!CookServer::CookAndPakChunk(Job.ChunkId, GetCookedPaksDir(), OnStatus, CancelFlag, OutError))
+	{
+		return false;
+	}
+
+	OnStatus(Job.bIsExport ? TEXT("Exporting...") : TEXT("Installing..."));
+
+	FString CopyError;
+	if (!InstallCookedChunkFiles(Job.ModName, GetCookedPaksDir(), Job.OutputRoot, Job.ChunkId, OutInstalled, CopyError))
+	{
+		OutError = FString::Printf(
+			TEXT("'%s' %s failed: %s"),
+			*Job.ModName,
+			Job.bIsExport ? TEXT("export") : TEXT("install"),
+			*CopyError);
+		return false;
+	}
+
+	return true;
+}
+
 static void RunModCookAsync(const FModCookJob& Job)
 {
 	const TSharedRef<TAtomic<bool>, ESPMode::ThreadSafe> bCancelRequested =
@@ -914,7 +951,7 @@ static void RunModCookAsync(const FModCookJob& Job)
 
 		int32 Installed = 0;
 		FString Error;
-		const bool bOk = RunModCook(
+		const bool bOk = RunModCookWithServer(
 			Job,
 			[&](const FString& Status)
 			{
@@ -1005,7 +1042,7 @@ bool ModActions::CookAndInstallModSync(const FString& ModName, FString& OutError
 	}
 
 	FModCookJob Job;
-	if (!PrepareModCook(ModName, Job, OutError))
+	if (!PrepareModCook(ModName, Job, OutError, nullptr, /*bRequireRunUAT=*/true))
 	{
 		return false;
 	}
@@ -1039,8 +1076,11 @@ void ModActions::ClearCookCache()
 		return;
 	}
 
+	CookServer::Shutdown();
+
 	IFileManager& FM = IFileManager::Get();
-	const FString CookedDir = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()) / TEXT("Cooked");
+	const FString SavedDir = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir());
+	const FString CookedDir = SavedDir / TEXT("Cooked");
 
 	bool bOk = true;
 	if (FM.DirectoryExists(*CookedDir) && !FM.DeleteDirectory(*CookedDir, false, true))
@@ -1048,6 +1088,8 @@ void ModActions::ClearCookCache()
 		UE_LOG(LogWWModTools, Warning, TEXT("Failed to remove %s"), *CookedDir);
 		bOk = false;
 	}
+	FM.DeleteDirectory(*(SavedDir / TEXT("DirectPak")), false, true);
+	FM.DeleteDirectory(*(SavedDir / TEXT("CookServerLoop")), false, true);
 
 	ShowNotification(
 		bOk
