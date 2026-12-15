@@ -73314,6 +73314,9 @@ class ANauticalIsland : public AActor {
     FTerrainBuildingSpots buildingSpots;
 
     void ApplyFaction(FName faction);
+    void SetFaction(FName faction);
+    bool SetTradePersonality(FName personalityId);
+    void SetTradePersonalityDefinition(const FNauticalIslandTradePersonality& personality);
 };
 
 struct FNauticalIslandConfig {
@@ -90338,7 +90341,9 @@ class UArcoGameInstance : public UBackbone {
     UDataTable* m_clawsGiftPools;
     UDataTable* m_seasonDefs;
     UDataTable* m_arcoWorkShipDefs;
+    UDataTable* m_supplyShipOffers;
     TMap<EArco_PlayerVerb, FName> m_verbToLoc;
+    TMap<EArco_PlayerVerb, FArco_VerbHintStyle> m_verbHintStyles;
     TMap<FKey, EInputIconButton> m_unrealKeyToInputIcon;
     TMap<EArco_PlayerAction, FArco_PlayerActionUnrealKeybindMapper> m_actionToKeybind;
     TArray<FTechTier> m_techTiers;
@@ -90372,10 +90377,12 @@ class UArcoGameInstance : public UBackbone {
     static TArray<FName> GetCampResourceGroup(const UObject* Context, FName camp);
     static FKey GetCurrentlyBoundKeyForAction(const UObject* Context, EArco_PlayerAction playerAction);
     static bool GetDrinkDefForResource_outParam(const UObject* Context, FName Resource, FMealDef& outDef);
+    static bool GetFactionPortraitOverride(UObject* Context, FName faction, UTexture2D*& out_portrait);
     static FGridActorDefinition_MasterSyncFormat GetGridActorClass_Copy(const UObject* Context, FName Key);
     static FResourceCollection GetGridActorCost(const UObject* Context, FName Name);
     static EStructureType GetGridActorStructureType(const UObject* Context, FName Name);
     static TArray<FName> GetGridActorsOfGroup(UObject* Context, const FName& Name);
+    static FArco_VerbHintStyle GetHintStyleForVerb(const UObject* Context, EArco_PlayerVerb verb);
     static TArray<FName> GetIndustriesThatOutputResource(const UObject* Context, FName Resource);
     static TArray<FName> GetIndustriesWithRecipe(const UObject* Context, FName recipeKey);
     static FIndustryRecipe GetIndustryRecipe(const UObject* Context, FName Name);
@@ -90390,6 +90397,7 @@ class UArcoGameInstance : public UBackbone {
     static FName GetResourceSubCategory(const UObject* Context, FName Key);
     static TArray<FString> GetSaveGames(const UObject* Context, ESaveLocation saveLocation);
     static TArray<FString> GetSaveGamesDateSorted(const UObject* Context, ESaveLocation saveLocation);
+    static bool GetShipPortraitOverride(UObject* Context, EShipType shipType, UTexture2D*& out_portrait);
     static FName GetSlotDecorativeParentVariant(const UObject* Context, FName slotDecorativeKey);
     static float GetSystemTune(const UObject* Context, FName Key);
     static FTechTier GetTechTier(const UObject* Context, int32_t tier);
@@ -90491,15 +90499,27 @@ class UArcoPollutionSource : public UActorComponent {
     int32_t GetCurrentPollution() const;
 };
 
+class UArcoRadialItemWidget : public UArcoWidgetBase {
+
+    void Event_RadialItemShown(const FToolbarItem_Live& Item, const FHudState& HudState);
+};
+
 class UArcoRadialMenu : public UArcoWidgetBase {
     TArray<FName> toolbarStack;
     FRadialToolbarCfg m_toolbarData;
+    TArray<FName> m_pageRoots;
+    UArcoRadialItemWidget* m_centerWidget;
 
+    bool ClosesOnSelect(FHudAction action) const;
     void Event_CategoryClosed();
     void Event_CategoryOpened(FName Category);
     void Event_ToolbarDataChanged();
+    void Event_UpdateInputBeforePaint();
     void Event_VisibilityChanged(bool IsVisible);
+    FHudState GetHudState() const;
+    bool IsPadInputPaused() const;
     void SelectAction();
+    UArcoRadialItemWidget* ShowCenterWidgetFor(FToolbarItem_Live Item, bool noSelection);
 };
 
 struct FArcoScenario {
@@ -90776,6 +90796,13 @@ struct FArco_PlayerActionUnrealKeybindMapper {
     FString asGamepad;
 };
 
+struct FArco_VerbHintStyle {
+    bool showMarqueeDrag;
+    bool showHold;
+    bool holdIsGamepadOnly;
+    bool showShiftModifier;
+};
+
 class UAssignableDockPosition : public USceneComponent {
     bool m_treatDockedWorkboatAsUnassigned;
     bool m_allowNonAssignedBoatsToDock;
@@ -90933,6 +90960,7 @@ class ABulldozeTool : public AActor {
     float m_requiredHoldTime_large;
     float m_requiredHoldTime_small;
     TArray<UStaticMeshComponent*> m_ladderHighlightMeshes;
+    TArray<UStaticMeshComponent*> m_waterWallHighlightMeshes;
 
     FVector GetCursorPos() const;
 };
@@ -91844,8 +91872,11 @@ enum class EArco_PlayerVerb {
     PICKUP_AGENT = 37,
     HIRE_WORKER = 38,
     FIRE_WORKER = 39,
-    INVALID = 40,
-    EArco_MAX = 41,
+    CLONE = 40,
+    FOCUS_FLEET_NOTICES = 41,
+    FOCUS_MESSAGES = 42,
+    INVALID = 43,
+    EArco_MAX = 44,
 };
 
 enum class EAudioSoundPhase {
@@ -92174,6 +92205,13 @@ enum class EMailType {
     CLAWS_REWARD_SELECTION = 4,
     NOTIF = 5,
     EMailType_MAX = 6,
+};
+
+enum class EManagementTab {
+    Wheel = 0,
+    Left = 1,
+    Right = 2,
+    EManagementTab_MAX = 3,
 };
 
 enum class EMinecartStatus {
@@ -92640,8 +92678,9 @@ enum class ESimAction {
     WORKDOCK_CLEAR_INCOMPATIBLE_REQUESTS = 173,
     SET_NAVAL_SHORE_LEAVE = 174,
     SET_POLICY_APPROVAL_RESERVE = 175,
-    FINAL_ACTION = 176,
-    ESimAction_MAX = 177,
+    RAZE_WATER_WALL = 176,
+    FINAL_ACTION = 177,
+    ESimAction_MAX = 178,
 };
 
 enum class ESimPauseReason {
@@ -93018,6 +93057,7 @@ class UFactionDock : public UActorComponent {
     int32_t m_maxStanding;
     bool m_dangerOfLosing;
     EDockState m_dockState;
+    FShipWithVisual m_activeShip;
     UStockpileRender* m_stockpileVisual;
     UClass* m_widgetDef;
     UWidgetComponent* m_hintWidget;
@@ -93025,6 +93065,7 @@ class UFactionDock : public UActorComponent {
     FMulticastInlineDelegate DockedShipChanged;
     FMulticastInlineDelegate QuestVisualChanged;
     float m_minShipSpawnSpacingTime;
+    TArray<FShipWithVisual> m_departingShipVisuals;
 
     static FString GetKeyForStanding(int32_t standing);
     void SpatialHudAction(FHudAction HudAction);
@@ -93667,6 +93708,8 @@ struct FHudState {
     bool showCenterMessageArea;
     FVisibilityToggles sectionVisibilities;
     bool showWheelHint;
+    bool isEmbarked;
+    bool toolsHaveNew;
     EArcoPlayerMode currentPlayerMode;
     int32_t music;
     FHudEvents HudEvents;
@@ -93695,6 +93738,7 @@ struct FHudState {
     TArray<FRecentPolicyCost> recentPolicyCosts;
     FNauticalEventQueueStruct_Hud nauticalEvents;
     FHighAlertState HighAlertState;
+    FToolbarContext_Hud toolbarContext;
 };
 
 struct FIconLookupRow : public FTableRowBase {
@@ -94135,6 +94179,18 @@ struct FMaintenanceUiState {
     int32_t overrideCost;
     bool safetyOverrideActive;
     bool canAffordEmergencyRepair;
+};
+
+class UManagementHub : public UArcoWidgetBase {
+    UClass* m_problemBannerClass;
+    UClass* m_fleetCardClass;
+
+    void CollapseManagementParts();
+    void Event_Closed();
+    void Event_Opened();
+    void Event_TabChanged(EManagementTab newTab, EManagementTab oldTab);
+    EManagementTab GetTab() const;
+    bool IsManagementOpen() const;
 };
 
 struct FMaterialLookupRow : public FTableRowBase {
@@ -94992,7 +95048,6 @@ class UPlayHud : public UArcoWidgetBase {
     UToolbar* m_toolbar;
     UArcoRadialMenu* M_RadialMenu;
     UArcoWidgetBase* m_submenu;
-    UWidget* m_padHudTooltip;
 
     void AnimateEnterNauticalUi();
     void AnimateRecentPolicyCosts(const TArray<FRecentPolicyCost>& recentPolicyCosts);
@@ -95000,6 +95055,7 @@ class UPlayHud : public UArcoWidgetBase {
     void CloseTutorialDialog();
     void EventPhaseChanged(EDayPhase newPhase);
     void FadeInMainUi();
+    bool IsManagementMode() const;
     void OpenTutorialDialog();
     void PushHeadlinerMessage(FString Msg);
     void ShowLoadingScreenEvent(bool Show);
@@ -95036,6 +95092,7 @@ class UPlayHud : public UArcoWidgetBase {
     void UpdateTechProgress(FTechSummary TechSummary);
     void UpdateTimeElement(FTimeHudState timeState);
     void UpdateTimelineSummary(FTimelineSummary Timeline);
+    void UpdateToolbarContext(const FToolbarContext_Hud toolbarContext);
     void UpdateVictoryButton(bool victoryAllowed, bool postVictory);
 };
 
@@ -95050,6 +95107,7 @@ struct FPlayPawnCfg {
     int32_t degreesPerRot;
     float rotLerpSpeed;
     float continuousRotateSpeed;
+    float viewEaseSeconds;
     float maxPanSpeedCamDist;
     float panSpeedMultAtNavyZoomout;
     float panSpeedMultAtMaxZoomout;
@@ -95065,6 +95123,16 @@ struct FPlayPawnCfg {
     float orbitMult;
     float tiltMult;
     float edgePanPixels;
+    float padPanDeadZone;
+    float padPanLinearShare;
+    float padPanBoostMinTilt;
+    float padPanBoostDelaySeconds;
+    float padPanBoostRampSeconds;
+    float padPanBoostMult;
+    float padPanBuildToolMult;
+    float padPanBuildToolZoomFadeStart;
+    float padPanBuildToolZoomFadeEnd;
+    float padFollowAgentSharpness;
     UMaterialInterface* rtCleanerMat;
     UMaterialParameterCollection* mpcPlanetViewRatio;
 };
@@ -95091,6 +95159,7 @@ class UPlayerBank : public UObject {
     int32_t drinkCount;
 
     TMap<FName, FResourceStockpileSubcategory> GetDisplayResourcesForSubcategories(FName Category, TSet<FName> subcategories, bool includeDistributorStores);
+    FPublicOpinionBreakdown GetRecentThoughtsAndApprovalInfo() const;
     int32_t GetResourceCount(FName Resource) const;
     int32_t GetResourceCount_InLogistics(FName Resource) const;
     int32_t GetResourceCount_OnBelts(FName Resource) const;
@@ -95212,6 +95281,7 @@ class APlayerController_Play : public APlayerController {
     UPadPopupGrid* m_padPopupGrid;
 
     void Arco_AchievementDebugger(bool Show);
+    void Arco_AimAddItem(int32_t X, int32_t Y, int32_t Z, FString ItemType);
     void Arco_ClawsHappinessDelta(int32_t happiness);
     void Arco_ClearMiscEventFlag(FName Flag);
     void Arco_CreateDebt(int32_t debtVal);
@@ -95243,12 +95313,14 @@ class APlayerController_Play : public APlayerController {
     void Arco_SetStockpileRendering(bool allow);
     void Arco_SetTimeOfDay(float Time);
     void Arco_SetWeatherVisual(FName weatherType);
+    void Arco_SimAction(FString action, int32_t X, int32_t Y, int32_t Z, FString nameKey, int32_t IntValue);
     void Arco_SinkSelectedShip();
     void Arco_SpawnAgentsAtCursor(int32_t nAgents);
     void Arco_SpawnAgentsAtDock(int32_t nAgents, EAgentEducation education);
     void Arco_SpawnShip(EShipType shipType, bool spawnAsNautical);
     void Arco_SpawnWorkShipAtDock(FName workshipType, int32_t workDockId);
     void Arco_SpawnWorldEffect(FName effect);
+    void Arco_StartQuest(FName Quest);
     void Arco_TriggerEvent(FName eventTemplate);
     void Arco_UnlockAll(bool Unlock);
     void Arco_ValidateResourceReservations();
@@ -95663,8 +95735,74 @@ struct FQuestWorldState {
     TMap<FName, int32_t> miscTrackers;
 };
 
+class URadialCenterData : public UBlueprintFunctionLibrary {
+
+    static FRadialPoliciesCenter GetPoliciesCenter();
+    static FRadialQuestsCenter GetQuestsCenter(int32_t maxLines);
+    static FRadialStorageCenter GetStorageCenter(int32_t maxLines);
+};
+
+struct FRadialPoliciesCenter {
+    int32_t nActive;
+    int32_t nSlots;
+    int32_t nMaxSlots;
+    int32_t approvalSpentToday;
+    int32_t nPaused;
+    TArray<FRadialPolicyLine> activePolicies;
+};
+
+struct FRadialPolicyLine {
+    FName Key;
+    FName nameKey;
+    UTexture2D* Icon;
+    int32_t approvalSpentToday;
+    bool pausedByApprovalReserve;
+};
+
+struct FRadialQuestLine {
+    int32_t questId;
+    FString titleKey;
+    UTexture2D* Icon;
+    FName issuingFaction;
+    bool completable;
+    int32_t nGoals;
+    int32_t nGoalsComplete;
+    bool isTimed;
+    int32_t daysRemaining;
+};
+
+struct FRadialQuestsCenter {
+    int32_t nActive;
+    int32_t nCompletable;
+    TArray<FRadialQuestLine> quests;
+    int32_t nMore;
+    FText moreText;
+};
+
+struct FRadialResourceLine {
+    FName Key;
+    FName nameKey;
+    UTexture2D* Icon;
+    int32_t count;
+    int32_t changePerDay;
+    float daysLeft;
+};
+
+struct FRadialStorageCenter {
+    int32_t food;
+    float foodDays;
+    int32_t drink;
+    float drinkDays;
+    int32_t nResourcesStocked;
+    int32_t totalStocked;
+    TArray<FRadialResourceLine> runningOut;
+    TArray<FRadialResourceLine> growing;
+    TArray<FRadialResourceLine> largest;
+};
+
 struct FRadialToolbarCfg {
     TMap<FName, FToolbarRow_Live> m_toolbars;
+    TMap<FName, int32_t> m_groupStartMasks;
 };
 
 struct FRadiusData {
@@ -96147,12 +96285,15 @@ struct FRouteBuilderGraphConfig {
     float VerticalBaseWeight;
     float TurnLeftBias;
     float TurnRightBias;
+    float LateralBias;
+    float LateralLevelBias;
     float VerticalTurnBias;
     float SharedBias;
     float ReplaceBias;
     float ElevationBias;
     int32_t ElevationCap;
     float BlockedBias;
+    bool bCrossesTerrainMarkedForMining;
     float MachineLatencyWeight;
     float MachineBottleneckWeight;
 };
@@ -96722,6 +96863,22 @@ struct FSupplyShipChoice {
     int32_t rejectionCost;
 };
 
+struct FSupplyShipOfferDef : public FTableRowBase {
+    int32_t minPopulation;
+    int32_t maxPopulation;
+    FName costTuneKey;
+    int32_t costAddMultiplier;
+    int32_t costAddDivisor;
+    TArray<FSupplyShipOfferResource> Resources;
+};
+
+struct FSupplyShipOfferResource {
+    FName Resource;
+    int32_t minCount;
+    int32_t MaxCount;
+    int32_t popScaleHalves;
+};
+
 struct FSupplyShipState {
     TArray<FSupplyShipChoice> choices;
     int32_t choiceIdx;
@@ -96935,6 +97092,7 @@ struct FTechCategoryState {
 struct FTechSummary {
     FName currentResearch;
     float percentComplete;
+    bool needsResearchPick;
 };
 
 struct FTechTier {
@@ -97178,6 +97336,24 @@ struct FToolbarConfiguration : public FTableRowBase {
     TArray<FToolbarItemConfiguration> toolbarItems;
 };
 
+struct FToolbarContext_Hud {
+    bool hasSelection;
+    FToolbarItem_Live SelectedItem;
+    FName toolbarKey;
+    FString toolbarLocKey;
+    UTexture2D* toolbarIcon;
+    TArray<FToolbarVariantOption_Hud> Variants;
+    int32_t currentVariant;
+    bool hasPrev;
+    FToolbarItem_Live prevItem;
+    bool hasNext;
+    FToolbarItem_Live nextItem;
+    int32_t tabIndex;
+    int32_t tabCount;
+    TArray<FToolbarItem_Live> rowItems;
+    int32_t selectedRowIndex;
+};
+
 struct FToolbarItemConfiguration {
     EToolbarItemType ItemType;
     FName itemKey;
@@ -97194,6 +97370,8 @@ struct FToolbarItemConfiguration {
     bool showInWheel;
     FName customTooltip;
     EArco_PlayerVerb associatedShortcutVerb;
+    UClass* wheelIconWidget;
+    UClass* wheelCenterWidget;
 };
 
 struct FToolbarItem_Live {
@@ -97219,6 +97397,10 @@ struct FToolbarItem_Live {
     bool locked_limitOne;
     TArray<FName> Variants;
     int32_t currVariant;
+    bool isNextLeft;
+    bool isNextRight;
+    UClass* wheelIconWidget;
+    UClass* wheelCenterWidget;
 };
 
 struct FToolbarRow_Live {
@@ -97227,6 +97409,15 @@ struct FToolbarRow_Live {
     FName SelectedItem;
     TSet<FName> itemsWithUnlockIndicator;
     bool showTabHints;
+};
+
+struct FToolbarVariantOption_Hud {
+    FName Key;
+    FString LocKey;
+    UTexture2D* Icon;
+    bool shouldTintIcon;
+    bool Locked;
+    bool Selected;
 };
 
 struct FTooltipTag : public FTableRowBase {
@@ -109120,6 +109311,7 @@ struct FLimitArea {
 struct FLocConfig {
     TMap<FName, UDataTable*> langs;
     FName defaultLang;
+    TMap<FName, UDataTable*> rubyLangs;
 };
 
 class ALocConfigMule : public AActor {
@@ -109167,9 +109359,12 @@ struct FLocState {
 class ULocTextBlock : public UTextBlock {
     FName Key;
 
+    void SetAllowRuby(bool allow);
+    static void SetAllowRubyOn(UUserWidget* Owner, FName WidgetName, bool allow);
     void SetKey(FName NewKey);
     void SetKeyWithArgs(FName NewKey, TArray<FName> args);
     void SetStringKey(FName NewKey);
+    void SetTextWithRuby(FText InText, FString rubyMarkup);
 };
 
 class AMailConfigMule : public AActor {
@@ -109396,16 +109591,21 @@ class UModAPI : public UObject {
     FMulticastInlineDelegate onOptionChanged;
     FMulticastInlineDelegate onDayStart;
     FMulticastInlineDelegate onLogisticsWorkerIdle;
+    FMulticastInlineDelegate onTaxPaid;
 
     void AddDataTable(UObject* WorldContext, FName datatableName, UDataTable* Table);
     bool AddDataTableRow(UObject* WorldContext, FName datatableName, FName rowId);
     bool AddNewStrings(UObject* WorldContext, FName langId, TMap<FName, FString> idStringPairs);
     bool AddNewTranslation(UObject* WorldContext, FString modId, FString translationName);
+    bool AddThoughtToWhisker(UObject* WorldContext, AActor* whisker, FName thoughtId, bool allowStacking);
+    bool AssignWorkerToSlot(UObject* WorldContext, AActor* building, AActor* whisker, int32_t Slot);
     bool DeleteModSaveData(UObject* WorldContext, FString modId, FString Key);
     void DumpAllDataTablesToLogFolder(UObject* WorldContext);
     void DumpDataTableToLogFolder(UObject* WorldContext, FName datatableName);
     void DumpEnglishToLogFolder(UObject* WorldContext);
+    bool FireSpecificWorker(UObject* WorldContext, AActor* building, AActor* whisker);
     static UModAPI* GetModAPI(const UObject* WorldContext);
+    TArray<FName> GetTaxGoods(UObject* WorldContext);
     bool HasDataTable(UObject* WorldContext, FName datatableName);
     bool HasModSaveData(UObject* WorldContext, FString modId, FString Key);
     bool IssueLogisticsDelivery(UObject* WorldContext, AActor* worker, AActor* Source, AActor* destination, FName Resource, int32_t amount);
@@ -109417,11 +109617,14 @@ class UModAPI : public UObject {
     UObject* LoadDefaultSubojectOfClass(UObject* WorldContext, UClass* targetClass, FString ComponentName);
     void LogMessage(UObject* WorldContext, FString Msg, bool doPrependDate);
     void MarkObjectTemplateForRetainedEditing(UObject* WorldContext, UObject* ObjectTemplate);
+    bool QueueMailNotif(UObject* WorldContext, FName Title, FName Text, FName iconKey);
     FString ReadDataTableValue(UObject* WorldContext, FName datatableName, FName rowId, FName ColumnName);
     FString ReadModOptionValue(UObject* WorldContext, FString optionId, FString fallbackValue);
     FString ReadModSaveData(UObject* WorldContext, FString modId, FString Key, FString fallbackValue);
     FString ReadModTextFile(UObject* WorldContext, FString modName, FString Filename);
     bool RegisterModOptions(UObject* WorldContext, FString optionId, FString optionDisplayName, TArray<FString> Values, FString DefaultValue, FString optionDescription);
+    void SetTaxGoodsOverride(UObject* WorldContext, TArray<FName> goods);
+    void SetTaxOverrideValues(UObject* WorldContext, TMap<FName, int32_t> Values);
     void SetWhiskerNamePool(TArray<FString> Names);
     bool WriteDataTableValue(UObject* WorldContext, FName datatableName, FName rowId, FName ColumnName, FString valueStringified);
     bool WriteModSaveData(UObject* WorldContext, FString modId, FString Key, FString Value);
@@ -109532,6 +109735,9 @@ class UNaviFocusOutline : public UGameInstanceSubsystem {
 };
 
 class UNaviFocusShape : public UUserWidget {
+};
+
+class UNaviFocusTooltip : public UGameInstanceSubsystem {
 };
 
 class UNaviForm : public UNaviUi {
@@ -109767,6 +109973,7 @@ struct FNaviUiResult {
 
 class UNaviWidgetProxy : public UNaviUi {
     UWidget* Target;
+    bool isTooltipStop;
 };
 
 struct FNavigationPlan {
@@ -110845,6 +111052,7 @@ struct FSplitWordCombo {
 
 struct FSplitWordEntry {
     FString word;
+    FString ruby;
     bool isNewline;
 };
 
@@ -112054,6 +112262,7 @@ struct FWeatherState {
 class UWordsLogic : public UBlueprintFunctionLibrary {
 
     static FSplitWordCombo ComputeSplitCombo(FString Input);
+    static FSplitWordCombo ComputeSplitComboWithKey(FString Input, FName rubyKey);
 };
 
 class UFrameHitchSceneDecoration : public UObject {

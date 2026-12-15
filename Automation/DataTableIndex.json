@@ -1,8 +1,8 @@
 {
-  "ExportDate": "2026-12-01 21:21:37",
-  "TotalDataTables": 44,
+  "ExportDate": "2026-12-15 11:58:58",
+  "TotalDataTables": 45,
   "TotalDataAssets": 20,
-  "TotalUniqueValues": 9785,
+  "TotalUniqueValues": 9857,
   "DataTables": {
     "Whiskerwood/Content/Data/AchievementsTables": {
       "ACH.010.EMBARK": {
@@ -4343,7 +4343,7 @@
       },
       "copy": {
         "defaultColor": "FFFFFF (FColor)",
-        "iconTexture": "Texture2D'Whiskerwood/Content/Assets/Icons/icons8-copy-96.icons8-copy-96'"
+        "iconTexture": "Texture2D'Whiskerwood/Content/Assets/Icons/copy.copy'"
       },
       "crown": {
         "defaultColor": "000000 (FColor)",
@@ -4587,7 +4587,7 @@
       },
       "paste": {
         "defaultColor": "FFFFFF (FColor)",
-        "iconTexture": "Texture2D'Whiskerwood/Content/Assets/Icons/icons8-paste-96.icons8-paste-96'"
+        "iconTexture": "Texture2D'Whiskerwood/Content/Assets/Icons/paste.paste'"
       },
       "pasteFail": {
         "defaultColor": "FFFFFF (FColor)",
@@ -18826,7 +18826,9 @@
         "TooltipTags": [
           "tag.automation"
         ],
-        "Variants": [],
+        "Variants": [
+          "aim.sorter_up"
+        ],
         "asHouseTier": "0",
         "asIndustryDef": "None",
         "catalyst": "None",
@@ -18858,6 +18860,52 @@
         "structureType": "AIM",
         "supportedIndustryRecipes": [],
         "toolbarGroup": "aim",
+        "toolbarGroupSort": "70",
+        "unlockPrerequisite": "unlock.aim.sorter",
+        "useCustomIcon": "False",
+        "workerColor": "FFFFFF (FColor)"
+      },
+      "aim.sorter_up": {
+        "Description": "aim.sorter.desc",
+        "GridActor": "BlueprintGeneratedClass'Whiskerwood/Content/GridActors/aim/AimBeltSorter_Up.AimBeltSorter_Up_C'",
+        "Icon": "0",
+        "Quality": "0",
+        "SupportedImprovements": [],
+        "TooltipTags": [
+          "tag.automation"
+        ],
+        "Variants": [],
+        "asHouseTier": "0",
+        "asIndustryDef": "None",
+        "catalyst": "None",
+        "constructionTime": "10",
+        "cost1": "planks",
+        "cost2": "copperbar",
+        "cost3": "None",
+        "cost4": "None",
+        "ct1": "5",
+        "ct2": "5",
+        "ct3": "0",
+        "ct4": "0",
+        "customBuildCue": "0",
+        "decorType": "None",
+        "detailCue": "0",
+        "guildSpecialty": "None",
+        "hardLabor": "False",
+        "industrialLabor": "False",
+        "isDraggableWall": "False",
+        "limitOne": "False",
+        "maxAgents_contextual": "0",
+        "maxHealth": "1",
+        "minMaintenanceInterval": "0",
+        "norefund": "False",
+        "randomlyRotate": "False",
+        "refundRule": "fullrefund",
+        "requiresConstruction": "False",
+        "stringKey": "aim.sorter",
+        "structureType": "AIM",
+        "supportedIndustryRecipes": [],
+        "toolbarGroup": "None",
         "toolbarGroupSort": "70",
         "unlockPrerequisite": "unlock.aim.sorter",
         "useCustomIcon": "False",
@@ -19098,7 +19146,9 @@
         "Quality": "0",
         "SupportedImprovements": [],
         "TooltipTags": [],
-        "Variants": [],
+        "Variants": [
+          "bakery_mirror"
+        ],
         "asHouseTier": "0",
         "asIndustryDef": "recipe.bakery",
         "catalyst": "tablesalt",
@@ -19133,6 +19183,53 @@
           "recipe.jampastry"
         ],
         "toolbarGroup": "food_process",
+        "toolbarGroupSort": "30",
+        "unlockPrerequisite": "unlock.bakery",
+        "useCustomIcon": "False",
+        "workerColor": "FFFFFF (FColor)"
+      },
+      "bakery_mirror": {
+        "Description": "building.bakery.desc",
+        "GridActor": "BlueprintGeneratedClass'Whiskerwood/Content/GridActors/industries/Bakery_Mirror.Bakery_Mirror_C'",
+        "Icon": "0",
+        "Quality": "0",
+        "SupportedImprovements": [],
+        "TooltipTags": [],
+        "Variants": [],
+        "asHouseTier": "0",
+        "asIndustryDef": "recipe.bakery",
+        "catalyst": "tablesalt",
+        "constructionTime": "144",
+        "cost1": "planks",
+        "cost2": "tools",
+        "cost3": "None",
+        "cost4": "None",
+        "ct1": "21",
+        "ct2": "1",
+        "ct3": "0",
+        "ct4": "0",
+        "customBuildCue": "0",
+        "decorType": "None",
+        "detailCue": "SoundCue'Whiskerwood/Content/Audio/misc/wavs/kitchensfx_Cue.kitchensfx_Cue'",
+        "guildSpecialty": "guild_farmers",
+        "hardLabor": "False",
+        "industrialLabor": "False",
+        "isDraggableWall": "False",
+        "limitOne": "False",
+        "maxAgents_contextual": "3",
+        "maxHealth": "1",
+        "minMaintenanceInterval": "7200",
+        "norefund": "False",
+        "randomlyRotate": "False",
+        "refundRule": "standard",
+        "requiresConstruction": "True",
+        "stringKey": "building.bakery",
+        "structureType": "Industry",
+        "supportedIndustryRecipes": [
+          "recipe.bakery",
+          "recipe.jampastry"
+        ],
+        "toolbarGroup": "None",
         "toolbarGroupSort": "30",
         "unlockPrerequisite": "unlock.bakery",
         "useCustomIcon": "False",
@@ -19284,7 +19381,9 @@
         "Quality": "0",
         "SupportedImprovements": [],
         "TooltipTags": [],
-        "Variants": [],
+        "Variants": [
+          "blacksmith_mirror"
+        ],
         "asHouseTier": "0",
         "asIndustryDef": "None",
         "catalyst": "vises",
@@ -19322,6 +19421,56 @@
           "recipe.bronze_cannonball"
         ],
         "toolbarGroup": "industry_domestic",
+        "toolbarGroupSort": "70",
+        "unlockPrerequisite": "unlock.blacksmith",
+        "useCustomIcon": "False",
+        "workerColor": "808080 (FColor)"
+      },
+      "blacksmith_mirror": {
+        "Description": "building.blacksmith.desc",
+        "GridActor": "BlueprintGeneratedClass'Whiskerwood/Content/GridActors/industries/Blacksmith_Mirror.Blacksmith_Mirror_C'",
+        "Icon": "0",
+        "Quality": "0",
+        "SupportedImprovements": [],
+        "TooltipTags": [],
+        "Variants": [],
+        "asHouseTier": "0",
+        "asIndustryDef": "None",
+        "catalyst": "vises",
+        "constructionTime": "233",
+        "cost1": "planks",
+        "cost2": "bricks",
+        "cost3": "tools",
+        "cost4": "None",
+        "ct1": "13",
+        "ct2": "13",
+        "ct3": "1",
+        "ct4": "0",
+        "customBuildCue": "0",
+        "decorType": "None",
+        "detailCue": "0",
+        "guildSpecialty": "guild_engineering",
+        "hardLabor": "True",
+        "industrialLabor": "True",
+        "isDraggableWall": "False",
+        "limitOne": "False",
+        "maxAgents_contextual": "2",
+        "maxHealth": "1",
+        "minMaintenanceInterval": "7200",
+        "norefund": "False",
+        "randomlyRotate": "False",
+        "refundRule": "standard",
+        "requiresConstruction": "True",
+        "stringKey": "building.blacksmith",
+        "structureType": "Industry",
+        "supportedIndustryRecipes": [
+          "recipe.ironpots",
+          "recipe.precisionscales",
+          "recipe.steelplates",
+          "recipe.iron_cannonball",
+          "recipe.bronze_cannonball"
+        ],
+        "toolbarGroup": "None",
         "toolbarGroupSort": "70",
         "unlockPrerequisite": "unlock.blacksmith",
         "useCustomIcon": "False",
@@ -22749,7 +22898,9 @@
         "Quality": "0",
         "SupportedImprovements": [],
         "TooltipTags": [],
-        "Variants": [],
+        "Variants": [
+          "lumbermill_mirror"
+        ],
         "asHouseTier": "0",
         "asIndustryDef": "recipe.lumbermill",
         "catalyst": "rope",
@@ -22784,6 +22935,53 @@
           "recipe.mousetrap_wood"
         ],
         "toolbarGroup": "industry_materials",
+        "toolbarGroupSort": "10",
+        "unlockPrerequisite": "unlock.lumbermill",
+        "useCustomIcon": "False",
+        "workerColor": "AE7917 (FColor)"
+      },
+      "lumbermill_mirror": {
+        "Description": "building.lumbermill.desc",
+        "GridActor": "BlueprintGeneratedClass'Whiskerwood/Content/GridActors/industries/lumbermill_Mirror.lumbermill_Mirror_C'",
+        "Icon": "Texture2D'Whiskerwood/Content/Assets/Icons/icons8-wood-64.icons8-wood-64'",
+        "Quality": "0",
+        "SupportedImprovements": [],
+        "TooltipTags": [],
+        "Variants": [],
+        "asHouseTier": "0",
+        "asIndustryDef": "recipe.lumbermill",
+        "catalyst": "rope",
+        "constructionTime": "144",
+        "cost1": "wood",
+        "cost2": "tools",
+        "cost3": "None",
+        "cost4": "None",
+        "ct1": "21",
+        "ct2": "1",
+        "ct3": "0",
+        "ct4": "0",
+        "customBuildCue": "0",
+        "decorType": "None",
+        "detailCue": "SoundCue'Whiskerwood/Content/Audio/misc/wavs/lumbermillsfx_Cue.lumbermillsfx_Cue'",
+        "guildSpecialty": "guild_engineering",
+        "hardLabor": "False",
+        "industrialLabor": "True",
+        "isDraggableWall": "False",
+        "limitOne": "False",
+        "maxAgents_contextual": "3",
+        "maxHealth": "1",
+        "minMaintenanceInterval": "7200",
+        "norefund": "False",
+        "randomlyRotate": "False",
+        "refundRule": "standard",
+        "requiresConstruction": "True",
+        "stringKey": "building.lumbermill",
+        "structureType": "Industry",
+        "supportedIndustryRecipes": [
+          "recipe.lumbermill",
+          "recipe.mousetrap_wood"
+        ],
+        "toolbarGroup": "None",
         "toolbarGroupSort": "10",
         "unlockPrerequisite": "unlock.lumbermill",
         "useCustomIcon": "False",
@@ -23680,7 +23878,9 @@
         "Quality": "0",
         "SupportedImprovements": [],
         "TooltipTags": [],
-        "Variants": [],
+        "Variants": [
+          "oresmelter_mirror"
+        ],
         "asHouseTier": "0",
         "asIndustryDef": "recipe.smelter",
         "catalyst": "firetongs",
@@ -23716,6 +23916,54 @@
           "recipe.goldsmelter"
         ],
         "toolbarGroup": "industry_ore",
+        "toolbarGroupSort": "30",
+        "unlockPrerequisite": "unlock.oresmelter",
+        "useCustomIcon": "False",
+        "workerColor": "29251B (FColor)"
+      },
+      "oresmelter_mirror": {
+        "Description": "building.oresmelter.desc",
+        "GridActor": "BlueprintGeneratedClass'Whiskerwood/Content/GridActors/industries/OreSmelter_Mirror.OreSmelter_Mirror_C'",
+        "Icon": "0",
+        "Quality": "0",
+        "SupportedImprovements": [],
+        "TooltipTags": [],
+        "Variants": [],
+        "asHouseTier": "0",
+        "asIndustryDef": "recipe.smelter",
+        "catalyst": "firetongs",
+        "constructionTime": "144",
+        "cost1": "bricks",
+        "cost2": "tools",
+        "cost3": "None",
+        "cost4": "None",
+        "ct1": "13",
+        "ct2": "1",
+        "ct3": "0",
+        "ct4": "0",
+        "customBuildCue": "0",
+        "decorType": "None",
+        "detailCue": "SoundWave'Whiskerwood/Content/Audio/misc/wavs/firesfx.firesfx'",
+        "guildSpecialty": "guild_miners",
+        "hardLabor": "True",
+        "industrialLabor": "True",
+        "isDraggableWall": "False",
+        "limitOne": "False",
+        "maxAgents_contextual": "3",
+        "maxHealth": "3",
+        "minMaintenanceInterval": "7200",
+        "norefund": "False",
+        "randomlyRotate": "False",
+        "refundRule": "standard",
+        "requiresConstruction": "True",
+        "stringKey": "building.oresmelter",
+        "structureType": "Industry",
+        "supportedIndustryRecipes": [
+          "recipe.coppersmelter",
+          "recipe.bronzesmelter",
+          "recipe.goldsmelter"
+        ],
+        "toolbarGroup": "None",
         "toolbarGroupSort": "30",
         "unlockPrerequisite": "unlock.oresmelter",
         "useCustomIcon": "False",
@@ -27448,7 +27696,9 @@
         "Quality": "0",
         "SupportedImprovements": [],
         "TooltipTags": [],
-        "Variants": [],
+        "Variants": [
+          "weaver_mirror"
+        ],
         "asHouseTier": "0",
         "asIndustryDef": "recipe.weaver",
         "catalyst": "scissors",
@@ -27483,6 +27733,53 @@
           "recipe.weaver"
         ],
         "toolbarGroup": "industry_domestic",
+        "toolbarGroupSort": "0",
+        "unlockPrerequisite": "unlock.weaver",
+        "useCustomIcon": "False",
+        "workerColor": "FFFFFF (FColor)"
+      },
+      "weaver_mirror": {
+        "Description": "building.weaver.desc",
+        "GridActor": "BlueprintGeneratedClass'Whiskerwood/Content/GridActors/industries/Weaver_Mirror.Weaver_Mirror_C'",
+        "Icon": "0",
+        "Quality": "0",
+        "SupportedImprovements": [],
+        "TooltipTags": [],
+        "Variants": [],
+        "asHouseTier": "0",
+        "asIndustryDef": "recipe.weaver",
+        "catalyst": "scissors",
+        "constructionTime": "144",
+        "cost1": "wood",
+        "cost2": "tools",
+        "cost3": "None",
+        "cost4": "None",
+        "ct1": "21",
+        "ct2": "1",
+        "ct3": "0",
+        "ct4": "0",
+        "customBuildCue": "0",
+        "decorType": "None",
+        "detailCue": "0",
+        "guildSpecialty": "guild_explorers",
+        "hardLabor": "False",
+        "industrialLabor": "True",
+        "isDraggableWall": "False",
+        "limitOne": "False",
+        "maxAgents_contextual": "3",
+        "maxHealth": "1",
+        "minMaintenanceInterval": "7200",
+        "norefund": "False",
+        "randomlyRotate": "False",
+        "refundRule": "standard",
+        "requiresConstruction": "True",
+        "stringKey": "building.weaver",
+        "structureType": "Industry",
+        "supportedIndustryRecipes": [
+          "recipe.simpleclothes",
+          "recipe.weaver"
+        ],
+        "toolbarGroup": "None",
         "toolbarGroupSort": "0",
         "unlockPrerequisite": "unlock.weaver",
         "useCustomIcon": "False",
@@ -28543,10 +28840,10 @@
           "EInputIconButton::Face_Left": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Xbox/xbox_button_x.xbox_button_x'",
           "EInputIconButton::Face_Right": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Xbox/xbox_button_b.xbox_button_b'",
           "EInputIconButton::Face_Up": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Xbox/xbox_button_y.xbox_button_y'",
-          "EInputIconButton::Select": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Xbox/xbox_button_back_icon.xbox_button_back_icon'",
+          "EInputIconButton::Select": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Xbox/xbox_button_view.xbox_button_view'",
           "EInputIconButton::Shoulder_Left": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Xbox/xbox_lb.xbox_lb'",
           "EInputIconButton::Shoulder_Right": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Xbox/xbox_rb.xbox_rb'",
-          "EInputIconButton::Start": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Xbox/xbox_button_start_icon.xbox_button_start_icon'",
+          "EInputIconButton::Start": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Xbox/xbox_button_menu.xbox_button_menu'",
           "EInputIconButton::Trigger_Left": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Xbox/xbox_lt.xbox_lt'",
           "EInputIconButton::Trigger_Right": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Xbox/xbox_rt.xbox_rt'"
         }
@@ -30187,6 +30484,134 @@
         "pathingEffect": "ENodeBoundary::OPEN"
       }
     },
+    "Whiskerwood/Content/Data/SupplyShipOffers": {
+      "tier1": {
+        "Resources": [
+          {
+            "MaxCount": "1",
+            "Resource": "tools",
+            "minCount": "1",
+            "popScaleHalves": "1"
+          },
+          {
+            "MaxCount": "8",
+            "Resource": "basicRations",
+            "minCount": "3",
+            "popScaleHalves": "6"
+          },
+          {
+            "MaxCount": "5",
+            "Resource": "tea",
+            "minCount": "5",
+            "popScaleHalves": "4"
+          }
+        ],
+        "costAddDivisor": "3",
+        "costAddMultiplier": "1",
+        "costTuneKey": "debt_baseSupplyCrate_tier1",
+        "maxPopulation": "55",
+        "minPopulation": "0"
+      },
+      "tier2": {
+        "Resources": [
+          {
+            "MaxCount": "13",
+            "Resource": "basicRations",
+            "minCount": "8",
+            "popScaleHalves": "2"
+          },
+          {
+            "MaxCount": "13",
+            "Resource": "wood",
+            "minCount": "8",
+            "popScaleHalves": "2"
+          },
+          {
+            "MaxCount": "21",
+            "Resource": "planks",
+            "minCount": "13",
+            "popScaleHalves": "6"
+          },
+          {
+            "MaxCount": "5",
+            "Resource": "simpleclothes",
+            "minCount": "3",
+            "popScaleHalves": "4"
+          }
+        ],
+        "costAddDivisor": "2",
+        "costAddMultiplier": "1",
+        "costTuneKey": "debt_baseSupplyCrate_tier2",
+        "maxPopulation": "0",
+        "minPopulation": "0"
+      },
+      "tier3": {
+        "Resources": [
+          {
+            "MaxCount": "3",
+            "Resource": "tools",
+            "minCount": "2",
+            "popScaleHalves": "1"
+          },
+          {
+            "MaxCount": "21",
+            "Resource": "basicRations",
+            "minCount": "13",
+            "popScaleHalves": "6"
+          },
+          {
+            "MaxCount": "13",
+            "Resource": "finetea",
+            "minCount": "8",
+            "popScaleHalves": "4"
+          },
+          {
+            "MaxCount": "5",
+            "Resource": "clothes",
+            "minCount": "5",
+            "popScaleHalves": "4"
+          }
+        ],
+        "costAddDivisor": "1",
+        "costAddMultiplier": "1",
+        "costTuneKey": "debt_baseSupplyCrate_tier3",
+        "maxPopulation": "0",
+        "minPopulation": "21"
+      },
+      "tier4": {
+        "Resources": [
+          {
+            "MaxCount": "13",
+            "Resource": "tea",
+            "minCount": "8",
+            "popScaleHalves": "10"
+          },
+          {
+            "MaxCount": "13",
+            "Resource": "finetea",
+            "minCount": "8",
+            "popScaleHalves": "6"
+          },
+          {
+            "MaxCount": "8",
+            "Resource": "clothes",
+            "minCount": "13",
+            "popScaleHalves": "6"
+          },
+          {
+            "MaxCount": "8",
+            "Resource": "tools",
+            "minCount": "5",
+            "popScaleHalves": "2"
+          }
+        ],
+        "costAddDivisor": "1",
+        "costAddMultiplier": "4",
+        "costTuneKey": "debt_baseSupplyCrate_tier4",
+        "maxPopulation": "0",
+        "minPopulation": "55"
+      }
+    },
     "Whiskerwood/Content/Data/SystemTunes": {
       "BeautyCooldown": {
         "FloatValue": "60"
@@ -30223,6 +30648,9 @@
       },
       "OceanFloorDryingPeriod": {
         "FloatValue": "0.1"
+      },
+      "OreCullDistance": {
+        "FloatValue": "10946"
       },
       "SecondsPerYear": {
         "FloatValue": "17280"
@@ -39283,7 +39711,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -39309,7 +39739,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -39335,7 +39767,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           }
         ]
       },
@@ -39365,7 +39799,9 @@
             "hotkeyStr": "",
             "itemKey": "folder_build",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -39391,7 +39827,9 @@
             "hotkeyStr": "",
             "itemKey": "decor",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -39417,7 +39855,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -39443,7 +39883,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -39469,7 +39911,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "False"
+            "showInWheel": "False",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -39495,7 +39939,9 @@
             "hotkeyStr": "",
             "itemKey": "industry",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -39521,7 +39967,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -39547,7 +39995,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -39573,7 +40023,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -39599,7 +40051,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -39625,7 +40079,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -39651,7 +40107,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -39677,7 +40135,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "False"
+            "showInWheel": "False",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -39703,7 +40163,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -39729,7 +40191,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -39755,7 +40219,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "False"
+            "showInWheel": "False",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -39781,7 +40247,525 @@
             "hotkeyStr": "",
             "itemKey": "bulldozeTool",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
+          }
+        ]
+      },
+      "radial_meta": {
+        "toolbarItems": [
+          {
+            "HudAction": {
+              "action": "agentmenu",
+              "paramBool": "False",
+              "paramFloat": "0",
+              "paramGrid": "X: 0, Y: 0, Z: 0 (FIntVector)",
+              "paramInt": "0",
+              "paramName": "None",
+              "paramString": "",
+              "paramVector": "X=0.000 Y=0.000 Z=0.000 (FVector)"
+            },
+            "Icon": "Texture2D'Whiskerwood/Content/Assets/Icons/idleRat.idleRat'",
+            "ItemType": "EToolbarItemType::ACTION_BUTTON",
+            "LocKey": "toolbar.whiskerview",
+            "RequiredUnlock": "None",
+            "associatedShortcutVerb": "EArco_PlayerVerb::INVALID",
+            "categoryToOpen": "None",
+            "customTooltip": "None",
+            "gridActorGroup": "None",
+            "gridActorName": "None",
+            "hideIfLocked": "False",
+            "hotkeyStr": "",
+            "itemKey": "radial_whiskers",
+            "shouldTintIcon": "True",
+            "showInWheel": "True",
+            "wheelCenterWidget": "WidgetBlueprintGeneratedClass'Whiskerwood/Content/ThirdParty/GenericRadialMenus/UMG/RadialCenter_Whiskers.RadialCenter_Whiskers_C'",
+            "wheelIconWidget": "0"
+          },
+          {
+            "HudAction": {
+              "action": "stockpileview",
+              "paramBool": "False",
+              "paramFloat": "0",
+              "paramGrid": "X: 0, Y: 0, Z: 0 (FIntVector)",
+              "paramInt": "0",
+              "paramName": "None",
+              "paramString": "",
+              "paramVector": "X=0.000 Y=0.000 Z=0.000 (FVector)"
+            },
+            "Icon": "Texture2D'Whiskerwood/Content/ThirdParty/Icon_AssetPacks/DesaturatedMenuItems/crate_desat.crate_desat'",
+            "ItemType": "EToolbarItemType::ACTION_BUTTON",
+            "LocKey": "toolbar.storedResources",
+            "RequiredUnlock": "None",
+            "associatedShortcutVerb": "EArco_PlayerVerb::INVALID",
+            "categoryToOpen": "None",
+            "customTooltip": "None",
+            "gridActorGroup": "None",
+            "gridActorName": "None",
+            "hideIfLocked": "False",
+            "hotkeyStr": "",
+            "itemKey": "radial_storage",
+            "shouldTintIcon": "False",
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
+          },
+          {
+            "HudAction": {
+              "action": "openDebtView",
+              "paramBool": "False",
+              "paramFloat": "0",
+              "paramGrid": "X: 0, Y: 0, Z: 0 (FIntVector)",
+              "paramInt": "0",
+              "paramName": "None",
+              "paramString": "",
+              "paramVector": "X=0.000 Y=0.000 Z=0.000 (FVector)"
+            },
+            "Icon": "Texture2D'Whiskerwood/Content/ThirdParty/Icon_AssetPacks/DesaturatedMenuItems/coin_desat.coin_desat'",
+            "ItemType": "EToolbarItemType::ACTION_BUTTON",
+            "LocKey": "toolbar.clawsview",
+            "RequiredUnlock": "None",
+            "associatedShortcutVerb": "EArco_PlayerVerb::INVALID",
+            "categoryToOpen": "None",
+            "customTooltip": "None",
+            "gridActorGroup": "None",
+            "gridActorName": "None",
+            "hideIfLocked": "False",
+            "hotkeyStr": "",
+            "itemKey": "radial_debts",
+            "shouldTintIcon": "False",
+            "showInWheel": "True",
+            "wheelCenterWidget": "WidgetBlueprintGeneratedClass'Whiskerwood/Content/ThirdParty/GenericRadialMenus/UMG/RadialCenter_Tax.RadialCenter_Tax_C'",
+            "wheelIconWidget": "0"
+          },
+          {
+            "HudAction": {
+              "action": "openQuestLog",
+              "paramBool": "False",
+              "paramFloat": "0",
+              "paramGrid": "X: 0, Y: 0, Z: 0 (FIntVector)",
+              "paramInt": "0",
+              "paramName": "None",
+              "paramString": "",
+              "paramVector": "X=0.000 Y=0.000 Z=0.000 (FVector)"
+            },
+            "Icon": "Texture2D'Whiskerwood/Content/Assets/Icons/metalCursors/book001.book001'",
+            "ItemType": "EToolbarItemType::ACTION_BUTTON",
+            "LocKey": "toolbar.questlog",
+            "RequiredUnlock": "None",
+            "associatedShortcutVerb": "EArco_PlayerVerb::INVALID",
+            "categoryToOpen": "None",
+            "customTooltip": "None",
+            "gridActorGroup": "None",
+            "gridActorName": "None",
+            "hideIfLocked": "False",
+            "hotkeyStr": "",
+            "itemKey": "radial_quests",
+            "shouldTintIcon": "False",
+            "showInWheel": "True",
+            "wheelCenterWidget": "WidgetBlueprintGeneratedClass'Whiskerwood/Content/ThirdParty/GenericRadialMenus/UMG/RadialCenter_Quests.RadialCenter_Quests_C'",
+            "wheelIconWidget": "WidgetBlueprintGeneratedClass'Whiskerwood/Content/ThirdParty/GenericRadialMenus/UMG/RadialIcon_Quests.RadialIcon_Quests_C'"
+          },
+          {
+            "HudAction": {
+              "action": "openPolicyView",
+              "paramBool": "False",
+              "paramFloat": "0",
+              "paramGrid": "X: 0, Y: 0, Z: 0 (FIntVector)",
+              "paramInt": "0",
+              "paramName": "None",
+              "paramString": "",
+              "paramVector": "X=0.000 Y=0.000 Z=0.000 (FVector)"
+            },
+            "Icon": "Texture2D'Whiskerwood/Content/ThirdParty/Icon_AssetPacks/DesaturatedMenuItems/influence_icon_desat.influence_icon_desat'",
+            "ItemType": "EToolbarItemType::ACTION_BUTTON",
+            "LocKey": "toolbar.policies",
+            "RequiredUnlock": "unlock.policies",
+            "associatedShortcutVerb": "EArco_PlayerVerb::INVALID",
+            "categoryToOpen": "None",
+            "customTooltip": "None",
+            "gridActorGroup": "None",
+            "gridActorName": "None",
+            "hideIfLocked": "False",
+            "hotkeyStr": "",
+            "itemKey": "radial_policies",
+            "shouldTintIcon": "False",
+            "showInWheel": "True",
+            "wheelCenterWidget": "WidgetBlueprintGeneratedClass'Whiskerwood/Content/ThirdParty/GenericRadialMenus/UMG/RadialCenter_Policies.RadialCenter_Policies_C'",
+            "wheelIconWidget": "0"
+          },
+          {
+            "HudAction": {
+              "action": "openAgentManager",
+              "paramBool": "False",
+              "paramFloat": "0",
+              "paramGrid": "X: 0, Y: 0, Z: 0 (FIntVector)",
+              "paramInt": "0",
+              "paramName": "None",
+              "paramString": "",
+              "paramVector": "X=0.000 Y=0.000 Z=0.000 (FVector)"
+            },
+            "Icon": "Texture2D'Whiskerwood/Content/ThirdParty/Icon_AssetPacks/MiningIcons/Textures/Tex_MiningIcons_06_t.Tex_MiningIcons_06_t'",
+            "ItemType": "EToolbarItemType::ACTION_BUTTON",
+            "LocKey": "toolbar.workoverview",
+            "RequiredUnlock": "None",
+            "associatedShortcutVerb": "EArco_PlayerVerb::INVALID",
+            "categoryToOpen": "None",
+            "customTooltip": "None",
+            "gridActorGroup": "None",
+            "gridActorName": "None",
+            "hideIfLocked": "False",
+            "hotkeyStr": "",
+            "itemKey": "radial_workoverview",
+            "shouldTintIcon": "False",
+            "showInWheel": "True",
+            "wheelCenterWidget": "WidgetBlueprintGeneratedClass'Whiskerwood/Content/ThirdParty/GenericRadialMenus/UMG/RadialCenter_Work.RadialCenter_Work_C'",
+            "wheelIconWidget": "0"
+          },
+          {
+            "HudAction": {
+              "action": "openProductionLimitControls",
+              "paramBool": "False",
+              "paramFloat": "0",
+              "paramGrid": "X: 0, Y: 0, Z: 0 (FIntVector)",
+              "paramInt": "0",
+              "paramName": "None",
+              "paramString": "",
+              "paramVector": "X=0.000 Y=0.000 Z=0.000 (FVector)"
+            },
+            "Icon": "Texture2D'Whiskerwood/Content/Assets/Rendered/Icons/Building/coordinationoffice.coordinationoffice'",
+            "ItemType": "EToolbarItemType::ACTION_BUTTON",
+            "LocKey": "production.productionLimits",
+            "RequiredUnlock": "unlock.productionLimits_buildingExists",
+            "associatedShortcutVerb": "EArco_PlayerVerb::INVALID",
+            "categoryToOpen": "None",
+            "customTooltip": "None",
+            "gridActorGroup": "None",
+            "gridActorName": "None",
+            "hideIfLocked": "False",
+            "hotkeyStr": "",
+            "itemKey": "radial_production",
+            "shouldTintIcon": "False",
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
+          },
+          {
+            "HudAction": {
+              "action": "navalShortcut",
+              "paramBool": "False",
+              "paramFloat": "0",
+              "paramGrid": "X: 0, Y: 0, Z: 0 (FIntVector)",
+              "paramInt": "0",
+              "paramName": "None",
+              "paramString": "",
+              "paramVector": "X=0.000 Y=0.000 Z=0.000 (FVector)"
+            },
+            "Icon": "Texture2D'Whiskerwood/Content/ThirdParty/Icon_AssetPacks/ForestIcons/Textures/Tex_ForestIcons_30_t.Tex_ForestIcons_30_t'",
+            "ItemType": "EToolbarItemType::ACTION_BUTTON",
+            "LocKey": "hotkey.nauticalView",
+            "RequiredUnlock": "None",
+            "associatedShortcutVerb": "EArco_PlayerVerb::INVALID",
+            "categoryToOpen": "None",
+            "customTooltip": "None",
+            "gridActorGroup": "None",
+            "gridActorName": "None",
+            "hideIfLocked": "False",
+            "hotkeyStr": "",
+            "itemKey": "radial_naval",
+            "shouldTintIcon": "False",
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
+          },
+          {
+            "HudAction": {
+              "action": "openTechTree",
+              "paramBool": "False",
+              "paramFloat": "0",
+              "paramGrid": "X: 0, Y: 0, Z: 0 (FIntVector)",
+              "paramInt": "0",
+              "paramName": "None",
+              "paramString": "",
+              "paramVector": "X=0.000 Y=0.000 Z=0.000 (FVector)"
+            },
+            "Icon": "Texture2D'Whiskerwood/Content/ThirdParty/Icon_AssetPacks/Custom/Blueprint.Blueprint'",
+            "ItemType": "EToolbarItemType::ACTION_BUTTON",
+            "LocKey": "toolbar.research",
+            "RequiredUnlock": "unlock.science",
+            "associatedShortcutVerb": "EArco_PlayerVerb::INVALID",
+            "categoryToOpen": "None",
+            "customTooltip": "None",
+            "gridActorGroup": "None",
+            "gridActorName": "None",
+            "hideIfLocked": "False",
+            "hotkeyStr": "",
+            "itemKey": "radial_research",
+            "shouldTintIcon": "False",
+            "showInWheel": "True",
+            "wheelCenterWidget": "WidgetBlueprintGeneratedClass'Whiskerwood/Content/ThirdParty/GenericRadialMenus/UMG/RadialCenter_Details_Research.RadialCenter_Details_Research_C'",
+            "wheelIconWidget": "WidgetBlueprintGeneratedClass'Whiskerwood/Content/ThirdParty/GenericRadialMenus/UMG/RadialIconDetails_Research.RadialIconDetails_Research_C'"
+          }
+        ]
+      },
+      "radial_overlays": {
+        "toolbarItems": [
+          {
+            "HudAction": {
+              "action": "toggleHeatOverlay",
+              "paramBool": "False",
+              "paramFloat": "0",
+              "paramGrid": "X: 0, Y: 0, Z: 0 (FIntVector)",
+              "paramInt": "0",
+              "paramName": "None",
+              "paramString": "",
+              "paramVector": "X=0.000 Y=0.000 Z=0.000 (FVector)"
+            },
+            "Icon": "Texture2D'Whiskerwood/Content/Assets/Icons/icons8-temperature-96.icons8-temperature-96'",
+            "ItemType": "EToolbarItemType::ACTION_BUTTON",
+            "LocKey": "settings.keybind.toggleHeatOverlay",
+            "RequiredUnlock": "None",
+            "associatedShortcutVerb": "EArco_PlayerVerb::TOGGLE_HEAT",
+            "categoryToOpen": "None",
+            "customTooltip": "None",
+            "gridActorGroup": "None",
+            "gridActorName": "None",
+            "hideIfLocked": "False",
+            "hotkeyStr": "",
+            "itemKey": "radial_heat",
+            "shouldTintIcon": "True",
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
+          },
+          {
+            "HudAction": {
+              "action": "togglePollutionOverlay",
+              "paramBool": "False",
+              "paramFloat": "0",
+              "paramGrid": "X: 0, Y: 0, Z: 0 (FIntVector)",
+              "paramInt": "0",
+              "paramName": "None",
+              "paramString": "",
+              "paramVector": "X=0.000 Y=0.000 Z=0.000 (FVector)"
+            },
+            "Icon": "Texture2D'Whiskerwood/Content/ThirdParty/Icon_AssetPacks/CraftResourcesIcons/Textures/Tex_reagent_white.Tex_reagent_white'",
+            "ItemType": "EToolbarItemType::ACTION_BUTTON",
+            "LocKey": "settings.keybind.togglePollutionOverlay",
+            "RequiredUnlock": "None",
+            "associatedShortcutVerb": "EArco_PlayerVerb::TOGGLE_POLLUTION",
+            "categoryToOpen": "None",
+            "customTooltip": "None",
+            "gridActorGroup": "None",
+            "gridActorName": "None",
+            "hideIfLocked": "False",
+            "hotkeyStr": "",
+            "itemKey": "radial_pollution",
+            "shouldTintIcon": "True",
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
+          },
+          {
+            "HudAction": {
+              "action": "toggleFishOverlay",
+              "paramBool": "False",
+              "paramFloat": "0",
+              "paramGrid": "X: 0, Y: 0, Z: 0 (FIntVector)",
+              "paramInt": "0",
+              "paramName": "None",
+              "paramString": "",
+              "paramVector": "X=0.000 Y=0.000 Z=0.000 (FVector)"
+            },
+            "Icon": "Texture2D'Whiskerwood/Content/ThirdParty/Icon_AssetPacks/Food_Icon_Pack/Textures/Tex_fish_06_Icon.Tex_fish_06_Icon'",
+            "ItemType": "EToolbarItemType::ACTION_BUTTON",
+            "LocKey": "settings.keybind.fishView",
+            "RequiredUnlock": "None",
+            "associatedShortcutVerb": "EArco_PlayerVerb::TOGGLE_FISH",
+            "categoryToOpen": "None",
+            "customTooltip": "None",
+            "gridActorGroup": "None",
+            "gridActorName": "None",
+            "hideIfLocked": "False",
+            "hotkeyStr": "",
+            "itemKey": "radial_fish",
+            "shouldTintIcon": "True",
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
+          },
+          {
+            "HudAction": {
+              "action": "clearAllOverlays",
+              "paramBool": "False",
+              "paramFloat": "0",
+              "paramGrid": "X: 0, Y: 0, Z: 0 (FIntVector)",
+              "paramInt": "0",
+              "paramName": "None",
+              "paramString": "",
+              "paramVector": "X=0.000 Y=0.000 Z=0.000 (FVector)"
+            },
+            "Icon": "Texture2D'Whiskerwood/Content/Assets/Icons/GenericGameIcons/cross.cross'",
+            "ItemType": "EToolbarItemType::ACTION_BUTTON",
+            "LocKey": "toolbar.clearOverlays",
+            "RequiredUnlock": "None",
+            "associatedShortcutVerb": "EArco_PlayerVerb::INVALID",
+            "categoryToOpen": "None",
+            "customTooltip": "None",
+            "gridActorGroup": "None",
+            "gridActorName": "None",
+            "hideIfLocked": "False",
+            "hotkeyStr": "",
+            "itemKey": "radial_clearOverlays",
+            "shouldTintIcon": "True",
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
+          }
+        ]
+      },
+      "radial_speed": {
+        "toolbarItems": [
+          {
+            "HudAction": {
+              "action": "",
+              "paramBool": "False",
+              "paramFloat": "0",
+              "paramGrid": "X: 0, Y: 0, Z: 0 (FIntVector)",
+              "paramInt": "0",
+              "paramName": "None",
+              "paramString": "",
+              "paramVector": "X=0.000 Y=0.000 Z=0.000 (FVector)"
+            },
+            "Icon": "0",
+            "ItemType": "EToolbarItemType::DIVIDER",
+            "LocKey": "",
+            "RequiredUnlock": "None",
+            "associatedShortcutVerb": "EArco_PlayerVerb::INVALID",
+            "categoryToOpen": "None",
+            "customTooltip": "None",
+            "gridActorGroup": "None",
+            "gridActorName": "None",
+            "hideIfLocked": "False",
+            "hotkeyStr": "",
+            "itemKey": "None",
+            "shouldTintIcon": "True",
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
+          },
+          {
+            "HudAction": {
+              "action": "simspeed_idx",
+              "paramBool": "False",
+              "paramFloat": "0",
+              "paramGrid": "X: 0, Y: 0, Z: 0 (FIntVector)",
+              "paramInt": "0",
+              "paramName": "None",
+              "paramString": "",
+              "paramVector": "X=0.000 Y=0.000 Z=0.000 (FVector)"
+            },
+            "Icon": "Texture2D'Whiskerwood/Content/Assets/Icons/icons8-play-100.icons8-play-100'",
+            "ItemType": "EToolbarItemType::ACTION_BUTTON",
+            "LocKey": "settings.keybind.speed_1x",
+            "RequiredUnlock": "None",
+            "associatedShortcutVerb": "EArco_PlayerVerb::INVALID",
+            "categoryToOpen": "None",
+            "customTooltip": "None",
+            "gridActorGroup": "None",
+            "gridActorName": "None",
+            "hideIfLocked": "False",
+            "hotkeyStr": "",
+            "itemKey": "radialSpeed_0",
+            "shouldTintIcon": "True",
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
+          },
+          {
+            "HudAction": {
+              "action": "simspeed_idx",
+              "paramBool": "False",
+              "paramFloat": "0",
+              "paramGrid": "X: 0, Y: 0, Z: 0 (FIntVector)",
+              "paramInt": "1",
+              "paramName": "None",
+              "paramString": "",
+              "paramVector": "X=0.000 Y=0.000 Z=0.000 (FVector)"
+            },
+            "Icon": "Texture2D'Whiskerwood/Content/Assets/Icons/icons8-fast-forward-100.icons8-fast-forward-100'",
+            "ItemType": "EToolbarItemType::ACTION_BUTTON",
+            "LocKey": "settings.keybind.speed_2x",
+            "RequiredUnlock": "None",
+            "associatedShortcutVerb": "EArco_PlayerVerb::INVALID",
+            "categoryToOpen": "None",
+            "customTooltip": "None",
+            "gridActorGroup": "None",
+            "gridActorName": "None",
+            "hideIfLocked": "False",
+            "hotkeyStr": "",
+            "itemKey": "radialSpeed_1",
+            "shouldTintIcon": "True",
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
+          },
+          {
+            "HudAction": {
+              "action": "simspeed_idx",
+              "paramBool": "False",
+              "paramFloat": "0",
+              "paramGrid": "X: 0, Y: 0, Z: 0 (FIntVector)",
+              "paramInt": "2",
+              "paramName": "None",
+              "paramString": "",
+              "paramVector": "X=0.000 Y=0.000 Z=0.000 (FVector)"
+            },
+            "Icon": "Texture2D'Whiskerwood/Content/Assets/Icons/icons8-fast-forward-triple-100.icons8-fast-forward-triple-100'",
+            "ItemType": "EToolbarItemType::ACTION_BUTTON",
+            "LocKey": "settings.keybind.speed_4x",
+            "RequiredUnlock": "None",
+            "associatedShortcutVerb": "EArco_PlayerVerb::INVALID",
+            "categoryToOpen": "None",
+            "customTooltip": "None",
+            "gridActorGroup": "None",
+            "gridActorName": "None",
+            "hideIfLocked": "False",
+            "hotkeyStr": "",
+            "itemKey": "radialSpeed_2",
+            "shouldTintIcon": "True",
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
+          },
+          {
+            "HudAction": {
+              "action": "",
+              "paramBool": "False",
+              "paramFloat": "0",
+              "paramGrid": "X: 0, Y: 0, Z: 0 (FIntVector)",
+              "paramInt": "0",
+              "paramName": "None",
+              "paramString": "",
+              "paramVector": "X=0.000 Y=0.000 Z=0.000 (FVector)"
+            },
+            "Icon": "0",
+            "ItemType": "EToolbarItemType::DIVIDER",
+            "LocKey": "",
+            "RequiredUnlock": "None",
+            "associatedShortcutVerb": "EArco_PlayerVerb::INVALID",
+            "categoryToOpen": "None",
+            "customTooltip": "None",
+            "gridActorGroup": "None",
+            "gridActorName": "None",
+            "hideIfLocked": "False",
+            "hotkeyStr": "",
+            "itemKey": "None",
+            "shouldTintIcon": "True",
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           }
         ]
       },
@@ -39811,7 +40795,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -39837,7 +40823,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -39863,7 +40851,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -39889,7 +40879,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -39915,7 +40907,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -39941,7 +40935,9 @@
             "hotkeyStr": "",
             "itemKey": "questRepairDock",
             "shouldTintIcon": "False",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -39967,7 +40963,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -39993,7 +40991,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -40019,7 +41019,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "False"
+            "showInWheel": "False",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -40045,7 +41047,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           }
         ]
       },
@@ -40075,7 +41079,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           }
         ]
       },
@@ -40105,7 +41111,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           }
         ]
       },
@@ -40135,7 +41143,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -40161,7 +41171,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -40187,7 +41199,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -40213,7 +41227,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           }
         ]
       },
@@ -40243,7 +41259,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -40269,7 +41287,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           }
         ]
       },
@@ -40299,7 +41319,9 @@
             "hotkeyStr": "",
             "itemKey": "homeland_factiondock",
             "shouldTintIcon": "False",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -40325,7 +41347,9 @@
             "hotkeyStr": "",
             "itemKey": "warehouse",
             "shouldTintIcon": "False",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -40351,7 +41375,9 @@
             "hotkeyStr": "",
             "itemKey": "shortstairs",
             "shouldTintIcon": "False",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -40377,7 +41403,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "False"
+            "showInWheel": "False",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -40403,7 +41431,9 @@
             "hotkeyStr": "",
             "itemKey": "bulldozeTool",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -40429,7 +41459,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "False"
+            "showInWheel": "False",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -40455,7 +41487,9 @@
             "hotkeyStr": "",
             "itemKey": "pausemenu",
             "shouldTintIcon": "True",
-            "showInWheel": "False"
+            "showInWheel": "False",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           }
         ]
       },
@@ -40485,7 +41519,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -40511,7 +41547,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           }
         ]
       },
@@ -40541,7 +41579,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "False"
+            "showInWheel": "False",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -40567,7 +41607,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -40593,7 +41635,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "False"
+            "showInWheel": "False",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -40619,7 +41663,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -40645,7 +41691,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "False"
+            "showInWheel": "False",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -40671,7 +41719,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -40697,7 +41747,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "False"
+            "showInWheel": "False",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -40723,7 +41775,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           }
         ]
       },
@@ -40753,7 +41807,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -40779,7 +41835,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "False"
+            "showInWheel": "False",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -40805,7 +41863,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -40831,7 +41891,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "False"
+            "showInWheel": "False",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -40857,7 +41919,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -40883,7 +41947,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "False"
+            "showInWheel": "False",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -40909,7 +41975,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           }
         ]
       },
@@ -40939,7 +42007,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "False"
+            "showInWheel": "False",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -40965,7 +42035,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -40991,7 +42063,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "False"
+            "showInWheel": "False",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -41017,7 +42091,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -41043,7 +42119,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "False"
+            "showInWheel": "False",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -41069,7 +42147,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           }
         ]
       },
@@ -41099,7 +42179,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -41125,7 +42207,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           }
         ]
       },
@@ -41155,7 +42239,9 @@
             "hotkeyStr": "M",
             "itemKey": "minetool",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -41181,7 +42267,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "False"
+            "showInWheel": "False",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -41207,7 +42295,9 @@
             "hotkeyStr": "",
             "itemKey": "harvestTool",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -41233,7 +42323,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "False"
+            "showInWheel": "False",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -41259,7 +42351,9 @@
             "hotkeyStr": "",
             "itemKey": "farmTool",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -41285,7 +42379,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "False"
+            "showInWheel": "False",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           }
         ]
       },
@@ -41315,7 +42411,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           }
         ]
       },
@@ -41345,7 +42443,9 @@
             "hotkeyStr": "",
             "itemKey": "group_path",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -41371,7 +42471,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -41397,7 +42499,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -41423,7 +42527,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "False"
+            "showInWheel": "False",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -41449,7 +42555,9 @@
             "hotkeyStr": "",
             "itemKey": "group_path_traversible_common",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -41475,7 +42583,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -41501,7 +42611,9 @@
             "hotkeyStr": "",
             "itemKey": "group_traversible_common",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -41527,7 +42639,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "False"
+            "showInWheel": "False",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -41553,7 +42667,9 @@
             "hotkeyStr": "",
             "itemKey": "group_traversible_common",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -41579,7 +42695,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "False"
+            "showInWheel": "False",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           }
         ]
       },
@@ -41609,7 +42727,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           }
         ]
       },
@@ -41639,7 +42759,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           }
         ]
       },
@@ -41669,7 +42791,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -41695,7 +42819,9 @@
             "hotkeyStr": "",
             "itemKey": "harvestTool",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -41721,7 +42847,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "False"
+            "showInWheel": "False",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -41747,7 +42875,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -41773,7 +42903,9 @@
             "hotkeyStr": "",
             "itemKey": "harvestTool_gather",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -41799,7 +42931,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "False"
+            "showInWheel": "False",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -41825,7 +42959,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -41851,7 +42987,9 @@
             "hotkeyStr": "",
             "itemKey": "minetool",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -41877,7 +43015,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "False"
+            "showInWheel": "False",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -41903,7 +43043,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -41929,7 +43071,9 @@
             "hotkeyStr": "",
             "itemKey": "farmTool",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -41955,7 +43099,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -41981,7 +43127,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -42007,7 +43155,9 @@
             "hotkeyStr": "",
             "itemKey": "terraformTool",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           }
         ]
       },
@@ -42037,7 +43187,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           }
         ]
       },
@@ -42067,7 +43219,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -42093,7 +43247,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "False"
+            "showInWheel": "False",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -42119,7 +43275,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -42145,7 +43303,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -42171,7 +43331,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -42197,7 +43359,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -42223,7 +43387,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -42249,7 +43415,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -42275,7 +43443,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           }
         ]
       },
@@ -42305,7 +43475,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           }
         ]
       },
@@ -42335,7 +43507,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           }
         ]
       },
@@ -42365,7 +43539,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -42391,7 +43567,9 @@
             "hotkeyStr": "",
             "itemKey": "train",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           }
         ]
       },
@@ -42421,7 +43599,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -42447,7 +43627,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "False"
+            "showInWheel": "False",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -42473,7 +43655,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -42499,7 +43683,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "False"
+            "showInWheel": "False",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -42525,7 +43711,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -42551,7 +43739,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "False"
+            "showInWheel": "False",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           },
           {
             "HudAction": {
@@ -42577,7 +43767,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           }
         ]
       },
@@ -42607,7 +43799,9 @@
             "hotkeyStr": "",
             "itemKey": "None",
             "shouldTintIcon": "True",
-            "showInWheel": "True"
+            "showInWheel": "True",
+            "wheelCenterWidget": "0",
+            "wheelIconWidget": "0"
           }
         ]
       }
