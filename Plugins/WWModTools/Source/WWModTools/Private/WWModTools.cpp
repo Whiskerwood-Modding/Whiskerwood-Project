@@ -7,6 +7,7 @@
 #include "ContentBrowserDelegates.h"
 #include "Framework/MultiBox/MultiBoxBuilder.h"
 #include "ISettingsModule.h"
+#include "PropertyEditorModule.h"
 #include "Editor.h"
 #include "Styling/AppStyle.h"
 #include "Styling/SlateStyleRegistry.h"
@@ -14,6 +15,7 @@
 #include "Brushes/SlateImageBrush.h"
 #include "Interfaces/IPluginManager.h"
 
+#include "GameLaunchers.h"
 #include "NewModDialog.h"
 #include "ModActions.h"
 #include "WWModToolsSettings.h"
@@ -36,10 +38,24 @@ public:
 			&FWWModToolsModule::ExtendPathContextMenu);
 		PathExtenderHandle = Extender.GetHandle();
 		CBModule.GetAllPathViewContextMenuExtenders().Add(MoveTemp(Extender));
+
+		FPropertyEditorModule& PropertyModule =
+			FModuleManager::LoadModuleChecked<FPropertyEditorModule>(TEXT("PropertyEditor"));
+		PropertyModule.RegisterCustomClassLayout(
+			UWWModToolsSettings::StaticClass()->GetFName(),
+			FOnGetDetailCustomizationInstance::CreateStatic(
+				&FWWModToolsSettingsCustomization::MakeInstance));
 	}
 
 	virtual void ShutdownModule() override
 	{
+		if (FPropertyEditorModule* PropertyModule =
+			FModuleManager::GetModulePtr<FPropertyEditorModule>(TEXT("PropertyEditor")))
+		{
+			PropertyModule->UnregisterCustomClassLayout(
+				UWWModToolsSettings::StaticClass()->GetFName());
+		}
+
 		UToolMenus::UnregisterOwner(this);
 
 		if (FContentBrowserModule* CB =
@@ -120,9 +136,18 @@ private:
 
 	void BuildModdingMenu(FMenuBuilder& Builder)
 	{
+		const UWWModToolsSettings* Settings = GetDefault<UWWModToolsSettings>();
+		FGameLaunchTarget LaunchTarget;
+		FString LaunchError;
+		const bool bHasLaunch = GameLaunchers::ResolveLaunch(
+			Settings->GetLauncherConfig(), LaunchTarget, LaunchError);
+
 		Builder.AddMenuEntry(
-			FText::FromString(TEXT("Launch Whiskerwood (steam only)")),
-			FText::FromString(TEXT("Run Steam game id 2489330")),
+			FText::FromString(TEXT("Launch Whiskerwood")),
+			FText::FromString(bHasLaunch
+				? FString::Printf(TEXT("Launch Whiskerwood (%s)"),
+					GameLaunchers::GetDisplayName(LaunchTarget.ResolvedLauncher))
+				: LaunchError),
 			FSlateIcon(),
 			FUIAction(FExecuteAction::CreateStatic(&ModActions::LaunchWhiskerwood)));
 
@@ -154,10 +179,11 @@ private:
 
 		Builder.AddMenuEntry(
 			FText::FromString(TEXT("Plugin Settings...")),
-			FText::FromString(TEXT("Open Whiskerwood Mod Tools settings (UAT and mods folder)")),
+			FText::FromString(TEXT("Open Whiskerwood Mod Tools settings")),
 			FSlateIcon(),
 			FUIAction(FExecuteAction::CreateLambda([]()
 			{
+				GetMutableDefault<UWWModToolsSettings>()->RefreshModsFolderPreview();
 				FModuleManager::LoadModuleChecked<ISettingsModule>(TEXT("Settings"))
 					.ShowViewer(TEXT("Editor"), TEXT("Plugins"), TEXT("WWModTools"));
 			})));

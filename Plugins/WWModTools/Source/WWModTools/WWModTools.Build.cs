@@ -27,6 +27,7 @@ public class WWModTools : ModuleRules
 			"UMGEditor",
 			"UMG",
 			"Settings",
+			"PropertyEditor",
 			"Json",
 		});
 	}

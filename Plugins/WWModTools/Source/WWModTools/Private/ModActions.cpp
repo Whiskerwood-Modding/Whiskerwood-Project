@@ -1,4 +1,5 @@
 #include "ModActions.h"
+#include "GameLaunchers.h"
 #include "WWModToolsSettings.h"
 
 #include "AssetRegistry/AssetRegistryModule.h"
@@ -25,6 +26,8 @@
 #include "Dom/JsonObject.h"
 #include "Serialization/JsonWriter.h"
 #include "Serialization/JsonSerializer.h"
+#include "ISettingsModule.h"
+#include "Modules/ModuleManager.h"
 #include "NewModDialog.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogWWModTools, Log, All);
@@ -37,6 +40,26 @@ static void ShowNotification(const FString& Message, bool bSuccess)
 	Info.Image = bSuccess
 		? FCoreStyle::Get().GetBrush(TEXT("Icons.SuccessWithColor"))
 		: FCoreStyle::Get().GetBrush(TEXT("Icons.ErrorWithColor"));
+	FSlateNotificationManager::Get().AddNotification(Info);
+}
+
+static void OpenModToolsSettings()
+{
+	GetMutableDefault<UWWModToolsSettings>()->RefreshModsFolderPreview();
+	FModuleManager::LoadModuleChecked<ISettingsModule>(TEXT("Settings"))
+		.ShowViewer(TEXT("Editor"), TEXT("Plugins"), TEXT("WWModTools"));
+}
+
+static void ShowLauncherError(const FString& Message)
+{
+	FNotificationInfo Info(FText::FromString(Message));
+	Info.ExpireDuration = 8.f;
+	Info.bFireAndForget = true;
+	Info.Image = FCoreStyle::Get().GetBrush(TEXT("Icons.ErrorWithColor"));
+	Info.ButtonDetails.Add(FNotificationButtonInfo(
+		FText::FromString(TEXT("Settings")),
+		FText::FromString(TEXT("Open Whiskerwood Mod Tools settings")),
+		FSimpleDelegate::CreateStatic(&OpenModToolsSettings)));
 	FSlateNotificationManager::Get().AddNotification(Info);
 }
 
@@ -116,100 +139,12 @@ static int32 FindNextChunkId()
 	return -1;
 }
 
-static const TCHAR* SteamAppId = TEXT("2489330");
-
-#if PLATFORM_LINUX
-// Finds Steam libraries from default native and Flatpak installs plus libraryfolders.vdf.
-static TArray<FString> SteamLibraries()
-{
-	const FString Home = FPlatformMisc::GetEnvironmentVariable(TEXT("HOME"));
-	if (Home.IsEmpty()) return {};
-
-	const TArray<FString> Roots = {
-		Home / TEXT(".steam/steam"),
-		Home / TEXT(".local/share/Steam"),
-		Home / TEXT(".var/app/com.valvesoftware.Steam/.local/share/Steam"),
-		Home / TEXT(".var/app/com.valvesoftware.Steam/.steam/steam"),
-	};
-
-	TArray<FString> Libraries;
-	for (const FString& Root : Roots)
-	{
-		if (!IFileManager::Get().DirectoryExists(*Root)) continue;
-		Libraries.AddUnique(FPaths::ConvertRelativePathToFull(Root));
-
-		FString LibraryFolders;
-		if (!FFileHelper::LoadFileToString(LibraryFolders, *(Root / TEXT("steamapps/libraryfolders.vdf")))) continue;
-
-		TArray<FString> Lines;
-		LibraryFolders.ParseIntoArrayLines(Lines);
-		for (const FString& Line : Lines)
-		{
-			TArray<FString> Fields;
-			Line.ParseIntoArray(Fields, TEXT("\""), true);
-			Fields.RemoveAll([](const FString& Field) { return Field.TrimStartAndEnd().IsEmpty(); });
-			if (Fields.Num() == 2 && Fields[0] == TEXT("path"))
-			{
-				Libraries.AddUnique(Fields[1]);
-			}
-		}
-	}
-	return Libraries;
-}
-
-// Resolves the Proton mods folder from the Steam library containing Whiskerwood's app manifest.
-static bool ResolveSteamProtonModsRoot(FString& OutModsRoot)
-{
-	const FString ManifestName = FString::Printf(TEXT("appmanifest_%s.acf"), SteamAppId);
-	for (const FString& Library : SteamLibraries())
-	{
-		if (FPaths::FileExists(Library / TEXT("steamapps") / ManifestName))
-		{
-			OutModsRoot = Library / TEXT("steamapps/compatdata") / SteamAppId
-				/ TEXT("pfx/drive_c/users/steamuser/AppData/Local/Whiskerwood/Saved/mods");
-			return true;
-		}
-	}
-	return false;
-}
-#endif
-
 bool ModActions::ResolveModsInstallRoot(FString& OutModsRoot, FString& OutError)
 {
-	OutModsRoot.Reset();
-	OutError.Reset();
-
 	const UWWModToolsSettings* Settings = GetDefault<UWWModToolsSettings>();
-	const FString OverridePath = Settings->ModsFolderOverride.Path.TrimStartAndEnd();
-	if (!OverridePath.IsEmpty())
-	{
-		OutModsRoot = FPaths::ConvertRelativePathToFull(OverridePath);
-		FPaths::MakePlatformFilename(OutModsRoot);
-		return true;
-	}
-
-#if PLATFORM_WINDOWS
-	const FString LocalAppData = FPlatformMisc::GetEnvironmentVariable(TEXT("LOCALAPPDATA"));
-	if (LocalAppData.IsEmpty())
-	{
-		OutError = TEXT("Could not resolve %LOCALAPPDATA%. Set Mods Folder in Whiskerwood Mod Tools settings");
-		return false;
-	}
-	OutModsRoot = LocalAppData / TEXT("Whiskerwood/Saved/mods");
-	FPaths::MakePlatformFilename(OutModsRoot);
-	return true;
-#elif PLATFORM_LINUX
-	if (ResolveSteamProtonModsRoot(OutModsRoot))
-	{
-		FPaths::MakePlatformFilename(OutModsRoot);
-		return true;
-	}
-	OutError = TEXT("Could not find a Steam install of Whiskerwood. Install it via Steam or set Mods Folder in Whiskerwood Mod Tools settings");
-	return false;
-#else
-	OutError = TEXT("Set Mods Folder in Whiskerwood Mod Tools settings");
-	return false;
-#endif
+	EWWGameLauncher ResolvedLauncher = EWWGameLauncher::Auto;
+	return GameLaunchers::ResolveModsFolder(
+		Settings->GetLauncherConfig(), OutModsRoot, ResolvedLauncher, OutError);
 }
 
 FString ModActions::GetSourceUPluginPath(const FString& ModName)
@@ -902,6 +837,13 @@ static bool RunModCook(
 
 void ModActions::CookAndInstallMod(const FString& ModName)
 {
+	FString ModsRoot, ModsRootError;
+	if (!ResolveModsInstallRoot(ModsRoot, ModsRootError))
+	{
+		ShowLauncherError(ModsRootError);
+		return;
+	}
+
 	FModInfo Info;
 	if (!EnsureModInfo(ModName, Info)) return;
 
@@ -1021,7 +963,7 @@ void ModActions::InstallMod(const FString& ModName)
 	FString ModsRoot, ModsRootError;
 	if (!ResolveModsInstallRoot(ModsRoot, ModsRootError))
 	{
-		ShowNotification(ModsRootError, false);
+		ShowLauncherError(ModsRootError);
 		return;
 	}
 
@@ -1054,7 +996,7 @@ void ModActions::UninstallMod(const FString& ModName)
 	FString ModsRoot, ModsRootError;
 	if (!ResolveModsInstallRoot(ModsRoot, ModsRootError))
 	{
-		ShowNotification(ModsRootError, false);
+		ShowLauncherError(ModsRootError);
 		return;
 	}
 
@@ -1085,7 +1027,7 @@ void ModActions::OpenInstalledModsDir()
 	FString ModsRoot, ModsRootError;
 	if (!ResolveModsInstallRoot(ModsRoot, ModsRootError))
 	{
-		ShowNotification(ModsRootError, false);
+		ShowLauncherError(ModsRootError);
 		return;
 	}
 
@@ -1095,23 +1037,12 @@ void ModActions::OpenInstalledModsDir()
 
 void ModActions::LaunchWhiskerwood()
 {
-	const FString SteamUrl = FString::Printf(TEXT("steam://rungameid/%s"), SteamAppId);
-#if PLATFORM_WINDOWS
-	const FString Args = FString::Printf(TEXT("/C start \"\" \"%s\""), *SteamUrl);
-	FPlatformProcess::CreateProc(
-		TEXT("cmd.exe"),
-		*Args,
-		true,
-		false,
-		false,
-		nullptr,
-		0,
-		nullptr,
-		nullptr,
-		nullptr);
-#else
-	FPlatformProcess::LaunchURL(*SteamUrl, nullptr, nullptr);
-#endif
+	const UWWModToolsSettings* Settings = GetDefault<UWWModToolsSettings>();
+	FString LaunchError;
+	if (!GameLaunchers::Launch(Settings->GetLauncherConfig(), LaunchError))
+	{
+		ShowLauncherError(LaunchError);
+	}
 }
 
 void ModActions::UpdateModDetails(const FString& ModName)
