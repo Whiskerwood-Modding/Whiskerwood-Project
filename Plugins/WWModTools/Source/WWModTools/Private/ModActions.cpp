@@ -761,6 +761,8 @@ static bool PrepareModCook(
 		FPaths::ConvertRelativePathToFull(FPaths::GetProjectFilePath());
 	const FString OutputDir =
 		FPaths::ConvertRelativePathToFull(FPaths::ProjectDir());
+	const FString ModsDir =
+		FPaths::ConvertRelativePathToFull(FPaths::ProjectContentDir()) / TEXT("Mods");
 
 	OutJob.Args = FString::Printf(
 		TEXT("BuildCookRun"
@@ -768,13 +770,14 @@ static bool PrepareModCook(
 			" -platform=Win64"
 			" -clientconfig=Shipping"
 			" -cook -stage -pak -SkipStagingTargets"
+			" -cookdir=\"%s\""
 			" -ChunksToPak=pakchunk%d"
 			" -archive -archivedirectory=\"%s\""
 			" -nocompileeditor -nocompileuat -installed -iterativecooking -cookincremental"
 			" -nop4 -utf8output -unattended"
 			" -WaitForUATMutex"
-			" -AdditionalCookerOptions=\"-ExtraMaterialPlatforms=Mac -notraceserver -NoAssetRegistryCacheWrite -fastexit\""),
-		*ProjectPath, OutJob.ChunkId, *OutputDir);
+			" -AdditionalCookerOptions=\"-ExtraMaterialPlatforms=Mac -notraceserver -CookSkipRequests -NoAssetRegistryCacheWrite -fastexit\""),
+		*ProjectPath, *ModsDir, OutJob.ChunkId, *OutputDir);
 	return true;
 }
 
