@@ -1,0 +1,17 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "BP Round Trip Authoring",
+	"Description": "Builds the round-trip test blueprints from JSON specs (-run=BPRoundTripAuthor)",
+	"Category": "Editor",
+	"EnabledByDefault": true,
+	"CanContainContent": false,
+	"Modules": [
+		{
+			"Name": "BPRoundTripAuthoring",
+			"Type": "Editor",
+			"LoadingPhase": "Default"
+		}
+	]
+}
