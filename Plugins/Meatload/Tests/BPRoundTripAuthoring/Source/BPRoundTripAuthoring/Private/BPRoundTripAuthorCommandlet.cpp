@@ -436,7 +436,7 @@ namespace BPRoundTripAuthor
 		{
 			return;
 		}
-		for (const TPair<FString, TSharedPtr<FJsonValue>>& Pair : Props->Values)
+		for (const auto& Pair : Props->Values)
 		{
 			FProperty* Property = FindFProperty<FProperty>(Object->GetClass(), *Pair.Key);
 			if (!Property || !Property->ImportText_InContainer(*Pair.Value->AsString(), Object, Object, PPF_None))
@@ -571,9 +571,9 @@ namespace BPRoundTripAuthor
 			const FJsonRef PropsObj = Spec->GetObjectField(TEXT("props"));
 			if (PropsObj.IsValid())
 			{
-				for (const TPair<FString, TSharedPtr<FJsonValue>>& Pair : PropsObj->Values)
+				for (const auto& Pair : PropsObj->Values)
 				{
-					Props.Add(Pair.Key, Pair.Value->AsString());
+					Props.Add(FString(*Pair.Key), Pair.Value->AsString());
 				}
 			}
 			// Local variable references need the variable's guid
@@ -655,7 +655,7 @@ namespace BPRoundTripAuthor
 				const FJsonRef TemplateProps = GetObjectField(Spec, TEXT("templateProps"));
 				if (UActorComponent* Template = AddComponent->GetTemplateFromNode(); Template && TemplateProps.IsValid())
 				{
-					for (const TPair<FString, TSharedPtr<FJsonValue>>& Pair : TemplateProps->Values)
+					for (const auto& Pair : TemplateProps->Values)
 					{
 						FProperty* Property = FindFProperty<FProperty>(Template->GetClass(), *Pair.Key);
 						if (!Property || !Property->ImportText_InContainer(*Pair.Value->AsString(), Template, Template, PPF_None))
@@ -1022,12 +1022,13 @@ namespace BPRoundTripAuthor
 			if (const TSharedPtr<FJsonObject> Defaults = GetObjectField(Spec, TEXT("defaults")))
 			{
 				UObject* CDO = BP->GeneratedClass ? BP->GeneratedClass->GetDefaultObject() : nullptr;
-				for (const TPair<FString, TSharedPtr<FJsonValue>>& Pair : Defaults->Values)
+				for (const auto& Pair : Defaults->Values)
 				{
+					const FString Key(*Pair.Key);
 					FString SubobjectName;
-					FString PropertyName = Pair.Key;
+					FString PropertyName = Key;
 					UObject* Target = CDO;
-					if (Pair.Key.Split(TEXT("."), &SubobjectName, &PropertyName))
+					if (Key.Split(TEXT("."), &SubobjectName, &PropertyName))
 					{
 						const FObjectProperty* ComponentProperty = CDO ? FindFProperty<FObjectProperty>(CDO->GetClass(), *SubobjectName) : nullptr;
 						Target = ComponentProperty ? ComponentProperty->GetObjectPropertyValue_InContainer(CDO) : nullptr;
