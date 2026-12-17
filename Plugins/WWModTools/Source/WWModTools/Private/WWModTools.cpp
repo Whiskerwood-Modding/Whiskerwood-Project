@@ -14,7 +14,9 @@
 #include "Brushes/SlateImageBrush.h"
 #include "Interfaces/IPluginManager.h"
 #include "Misc/App.h"
+#include "Misc/CoreDelegates.h"
 
+#include "CookServer.h"
 #include "NewModDialog.h"
 #include "ModActions.h"
 #include "WWModToolsSettings.h"
@@ -37,10 +39,15 @@ public:
 			&FWWModToolsModule::ExtendPathContextMenu);
 		PathExtenderHandle = Extender.GetHandle();
 		CBModule.GetAllPathViewContextMenuExtenders().Add(MoveTemp(Extender));
+
+		PreExitHandle = FCoreDelegates::OnPreExit.AddStatic(&CookServer::Shutdown);
 	}
 
 	virtual void ShutdownModule() override
 	{
+		FCoreDelegates::OnPreExit.Remove(PreExitHandle);
+		CookServer::Shutdown();
+
 		UToolMenus::UnregisterOwner(this);
 
 		if (FContentBrowserModule* CB =
@@ -307,6 +314,7 @@ private:
 	}
 
 	FDelegateHandle PathExtenderHandle;
+	FDelegateHandle PreExitHandle;
 	TSharedPtr<FSlateStyleSet> StyleSet;
 };
 
