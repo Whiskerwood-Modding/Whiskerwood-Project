@@ -29,6 +29,7 @@ Binaries/**/*.target
 
 !Automation/**/*.exe
 Automation/**/*.dll
+!Plugins/Loom/Binaries/ThirdParty/**/*.exe
 
 # Builds
 Build/*
