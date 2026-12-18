@@ -20,6 +20,12 @@
 *.debug
 *.sym
 *.exe
+*.exp
+*.lib
+*.patch_*
+
+Binaries/**/*.target
+!Binaries/*/WhiskerwoodEditor.target
 
 !Automation/**/*.exe
 Automation/**/*.dll
