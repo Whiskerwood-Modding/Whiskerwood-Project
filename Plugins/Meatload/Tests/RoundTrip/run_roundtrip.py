@@ -282,17 +282,18 @@ def main(argv: list[str] | None = None) -> int:
             for file_path in sorted(p for p in cooked_mod_dir.rglob("*") if p.is_file()):
                 rel = file_path.relative_to(cooked_mod_dir).as_posix()
                 lines.append(f'"{file_path}" "../../../{project_name}/Content/Mods/{args.mod}/{rel}"')
-            pak_list.write_text("\n".join(lines) + "\n", encoding="ascii")
+            pak_list.write_text("\n".join(lines) + "\n", encoding="utf-8")
             invoke_step("Pack cooked mod", [str(unreal_pak), str(out_pak), f"-create={pak_list}"])
             pak_list.unlink()
 
         game_install_file = verify_dir / "GameInstallDirectory.txt"
         if not game_install_file.exists():
-            game_install_file.write_text(str(container_dir) + os.linesep, encoding="ascii")
+            game_install_file.write_text(str(container_dir) + os.linesep, encoding="utf-8")
             print(f"Wrote {container_dir} to {game_install_file}", flush=True)
 
+    verify_rc = 0
     if not args.skip_verify:
-        invoke_step(
+        verify_rc = invoke_step(
             "Rebuild and compare",
             [
                 str(editor),
@@ -316,7 +317,7 @@ def main(argv: list[str] | None = None) -> int:
             raise SystemExit(f"Expected summary report not found: {summary}")
         print(summary.read_text(encoding="utf-8"), end="", flush=True)
 
-    return 0
+    return verify_rc
 
 
 if __name__ == "__main__":
