@@ -109,6 +109,8 @@ Once the project is open and you can see all the content, there are some additio
 
 The modding API provided by the game is pretty special, because the lead developer of Whiskerwood has added some awesome functions and delegates that help make modding easier. The game is also really moddable, because the game's architecture is using [data driven gameplay](https://dev.epicgames.com/documentation/en-us/unreal-engine/data-driven-gameplay-elements-in-unreal-engine?application_version=5.8) - much of the "hardcoded" values are actually in [Data Tables](https://dev.epicgames.com/documentation/en-us/unreal-engine/data-driven-gameplay-elements-in-unreal-engine?application_version=5.8#datatables)!
 
+The game also writes an up-to-date reference to `ModdingInstructions.txt` in your local `Saved/mods` folder.
+
 <details>
 <summary><span style="font-size: 1.5em">Properties</span><hr></summary>
 
@@ -213,6 +215,109 @@ UFUNCTION(BlueprintCallable, meta = (WorldContext = "worldContext"), Category = 
     
 UFUNCTION(BlueprintCallable, meta = (WorldContext = "worldContext"), Category = "ModAPI")
     void DumpEnglishToLogFolder(class UObject *worldContext);
+
+// Stores a string inside the current save (.whisker file), under your mod's id. It comes back when that save is loaded.
+// Store numbers and bools as strings. Each save has its own data: a new game starts empty, and loading a save replaces
+// the data with that save's. Read loaded data from onLoadingFinished on; on a loaded game, data written before then is
+// replaced by the save's. Writes are not recorded in the save's replay. Always returns true.
+UFUNCTION(BlueprintCallable, meta = (WorldContext = "worldContext"), Category = "ModAPI")
+    bool WriteModSaveData(class UObject *worldContext, FString modId, FString key, FString value);
+
+// Reads a string stored with WriteModSaveData. Returns fallbackValue if the current save holds no value for the key.
+UFUNCTION(BlueprintCallable, meta = (WorldContext = "worldContext"), Category = "ModAPI")
+    FString ReadModSaveData(class UObject *worldContext, FString modId, FString key, FString fallbackValue);
+
+// Returns true if the current save holds a value for the key (an empty string counts as a value).
+UFUNCTION(BlueprintCallable, meta = (WorldContext = "worldContext"), Category = "ModAPI")
+    bool HasModSaveData(class UObject *worldContext, FString modId, FString key);
+
+// Removes a stored key. Returns true if there was a value to remove.
+UFUNCTION(BlueprintCallable, meta = (WorldContext = "worldContext"), Category = "ModAPI")
+    bool DeleteModSaveData(class UObject *worldContext, FString modId, FString key);
+
+// Returns every key your mod has stored in the current save. The order is not meaningful.
+UFUNCTION(BlueprintCallable, meta = (WorldContext = "worldContext"), Category = "ModAPI")
+    TArray<FString> ListModSaveDataKeys(class UObject *worldContext, FString modId);
+
+// Gives an idle Logistics Hub worker one delivery: it carries the resource by cart from the source warehouse to the
+// destination building (a factory's input storage, another warehouse, or any building that takes deliveries),
+// using the same pickup and dropoff reservations as its own warehouse transfers.
+// Only works from an onLogisticsWorkerIdle handler, for the worker that event passed, and once per event.
+// The amount is reduced to what the source can hand out and what one cart carries.
+// Returns false and changes nothing on refusal (each refusal writes its reason to modlog.txt).
+// Not recorded in the replay: decide from game state, not real time, randomness or files. A delivery in progress is saved with the worker.
+UFUNCTION(BlueprintCallable, meta = (WorldContext = "worldContext"), Category = "ModAPI")
+    bool IssueLogisticsDelivery(class UObject *worldContext, class AActor *worker, class AActor *source, class AActor *destination, FName resource, int32 amount);
+
+// Gives a whisker a thought from the agentThoughts table, e.g. AddThoughtToWhisker(whiskerActor, "thought.bathed").
+// Get whisker actors from onWhiskerSpawned. allowStacking adds another stack if the whisker already has the thought.
+// Returns true if the call reached a running colony and thoughtId is in the agentThoughts table (including when
+// allowStacking is false and the whisker already has the thought). Returns false otherwise and writes the reason to modlog.txt.
+UFUNCTION(BlueprintCallable, meta = (WorldContext = "worldContext"), Category = "ModAPI")
+    bool AddThoughtToWhisker(class UObject *worldContext, class AActor *whisker, FName thoughtId, bool allowStacking = false);
+
+// Puts a whisker into worker slot number slot (counting from 0) of a building, the same hire the player does by hand.
+// Recorded in the replay like any player action.
+// Returns true if the whisker was hired; false if the building has no such slot, the slot is taken,
+// the whisker already has a job or lacks the slot's education (or no colony is running).
+UFUNCTION(BlueprintCallable, meta = (WorldContext = "worldContext"), Category = "ModAPI")
+    bool AssignWorkerToSlot(class UObject *worldContext, class AActor *building, class AActor *whisker, int32 slot);
+
+// Fires a whisker from the building they work at, exactly like the player's fire button:
+// firing a worker the building needs also fires its optional workers, and a dock with no ship cannot fire.
+// Recorded in the replay like any player action.
+// To swap in a better fit, call FireSpecificWorker, then AssignWorkerToSlot; if the assign fails the slot stays empty.
+// Returns true if the whisker was fired; false if they do not work at that building (or no colony is running).
+UFUNCTION(BlueprintCallable, meta = (WorldContext = "worldContext"), Category = "ModAPI")
+    bool FireSpecificWorker(class UObject *worldContext, class AActor *building, class AActor *whisker);
+
+// Shows the player one of the game's letters (mail notification, like "new research unlocked") right away.
+// title and text are loc keys, not plain text. iconKey is a row name of the CommonIcons table (unknown key shows no icon).
+// Returns false (and writes the reason to modlog.txt) when there is no running colony. Not recorded in the replay.
+UFUNCTION(BlueprintCallable, meta = (WorldContext = "worldContext"), Category = "ModAPI")
+    bool QueueMailNotif(class UObject *worldContext, FName title, FName text, FName iconKey);
+
+// Replaces the tax goods list: the resources the tax ship's payment screen offers, auto-export can send to the tax ship,
+// and a tax payment accepts. Names are resource row keys. Replaces the whole vanilla list (including later unlocks).
+// Pass an empty array to clear it and restore the vanilla list. Unknown resources are skipped with a modlog.txt line;
+// duplicates are dropped. Global runtime state kept until cleared, never saved, not recorded in the replay.
+UFUNCTION(BlueprintCallable, meta = (WorldContext = "worldContext"), Category = "ModAPI")
+    void SetTaxGoodsOverride(class UObject *worldContext, TArray<FName> goods);
+
+// Sets the gold value of each resource in the map when paid as tax or sold to a ship, replacing the previous map;
+// an empty map clears it. Keys are resource row keys.
+// Like SetTaxGoodsOverride, this is runtime state kept until cleared, never saved, and not recorded in the replay.
+UFUNCTION(BlueprintCallable, meta = (WorldContext = "worldContext"), Category = "ModAPI")
+    void SetTaxOverrideValues(class UObject *worldContext, TMap<FName, int32> values);
+
+// Returns the tax goods list in effect now: the SetTaxGoodsOverride list if set, otherwise the vanilla list
+// (including later-unlocked goods once unlocked). Empty if no colony is running.
+UFUNCTION(BlueprintCallable, meta = (WorldContext = "worldContext"), Category = "ModAPI")
+    TArray<FName> GetTaxGoods(class UObject *worldContext);
+
+// Keeps an object template (a class default object, default subobject or component template) alive so edits made to it
+// are not lost to garbage collection. The Load...OfClass calls below already do this for what they return.
+// Does nothing if objectTemplate is None.
+UFUNCTION(BlueprintCallable, meta = (WorldContext = "worldContext"), Category = "ModAPI")
+    void MarkObjectTemplateForRetainedEditing(class UObject *worldContext, class UObject *objectTemplate);
+
+// Loads and returns the class default object (the template new instances are made from) of targetClass, marked for
+// retained editing. Edit its defaults to change every building or actor of that class spawned afterwards.
+// Returns None if targetClass is None or the object cannot be loaded.
+UFUNCTION(BlueprintCallable, meta = (WorldContext = "worldContext"), Category = "ModAPI")
+    UObject *LoadCdoOfClass(class UObject *worldContext, class UClass *targetClass);
+
+// Loads and returns the default subobject named componentName of targetClass's class default object (for example a
+// component created in C++), marked for retained editing.
+// Returns None if targetClass is None or the subobject cannot be loaded.
+UFUNCTION(BlueprintCallable, meta = (WorldContext = "worldContext"), Category = "ModAPI")
+    UObject *LoadDefaultSubojectOfClass(class UObject *worldContext, class UClass *targetClass, FString componentName);
+
+// Loads and returns the component template named componentName that a Blueprint class added in its component list
+// (the "_GEN_VARIABLE" template), marked for retained editing.
+// Returns None if targetClass is None or the template cannot be loaded.
+UFUNCTION(BlueprintCallable, meta = (WorldContext = "worldContext"), Category = "ModAPI")
+    UObject *LoadComponentTemplateOfClass(class UObject *worldContext, class UClass *targetClass, FString componentName);
 ```
 
 </details>
@@ -227,6 +332,16 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE(FModAPI_OnEvent);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FModAPI_OnActorSpawned, AActor *, actor);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FModAPI_OnOptionChange, FString, optionId, FString, value);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FModAPI_OnDayStart, int32, day);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FModAPI_OnLogisticsWorkerIdle, AActor *, worker, AActor *, hub);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_EightParams(FModAPI_OnTaxPaid,
+    AActor *, ship,
+    AActor *, dock,
+    FName, faction,
+    FName, thresholdRowName,
+    int32, amountPaid,
+    int32, amountOwed,
+    const TArray<FName> &, goodsNames,
+    const TArray<int32> &, goodsCounts);
 
 UPROPERTY(BlueprintAssignable)
     FModAPI_OnEvent onLoadingFinished;
@@ -240,6 +355,28 @@ UPROPERTY(BlueprintAssignable)
     FModAPI_OnOptionChange onOptionChanged;
 UPROPERTY(BlueprintAssignable)
     FModAPI_OnDayStart onDayStart;
+
+// Called when a Logistics Hub worker has finished its warehouse transfer jobs and finds no more work, just before it
+// heads back to the hub. hub may be null if it cannot be resolved.
+// Runs inside the simulation tick: handlers should only read game state, except that a handler may give the worker
+// one delivery with IssueLogisticsDelivery. Other changes are not recorded in the replay.
+UPROPERTY(BlueprintAssignable)
+    FModAPI_OnLogisticsWorkerIdle onLogisticsWorkerIdle;
+
+// Called once each time a tax payment is resolved at a tax ship (manual commit, auto-export timer, or default departure).
+// Fires before standing, trust, and gift effects are applied. Does not fire if a visit ends without a resolved payment
+// (e.g. the ship is sunk).
+//   ship              tax ship nautical ship actor (may be null)
+//   dock              faction dock building actor that hosted the payment (may be null)
+//   faction           faction of the tax ship ("claw" if it cannot be read from the ship)
+//   thresholdRowName  row key in TaxPaymentThresholds (e.g. Full, bonus1, bonus3, late, half, cantpay)
+//   amountPaid        value the player paid
+//   amountOwed        full tax bill that was due
+//   goodsNames        resources that went aboard the tax ship (parallel with goodsCounts)
+//   goodsCounts       count of each resource in goodsNames
+// Runs inside the simulation tick: handlers should only read game state. Changes are not recorded in the replay.
+UPROPERTY(BlueprintAssignable)
+    FModAPI_OnTaxPaid onTaxPaid;
 ```
 
 For example, in `Content/Mods/CopperSlides/BP_MapLoad`, it is binding on two delegates:
@@ -256,6 +393,42 @@ For example, in `Content/Mods/ShortNights/BP_MapLoad`, if the player changes the
 ![Example-ShortNight](Docs/Images/Example-ShortNight-1.png)
 
 It simply checks if the returned `OptionId` is the one used by the mod, and if it is, then the user has changed that option value.
+
+</details>
+
+<details>
+<summary><span style="font-size: 1.5em">Portraits</span><hr></summary>
+
+Every faction and ship portrait (dock, naval calendar, docked ship notification, event notifications, worker slots, trade partners) first looks for a row in the `CommonIcons` table (`/Game/Data/AssetLookups/CommonIcons`). Override or add that row in your mod to change the portrait; with no such row, the vanilla portrait is shown.
+
+- **Faction portraits:** `portrait_<faction>` (plural): `portrait_claws`, `portrait_whiskers`, `portrait_weasels`, `portrait_pirates` (`claw`, `whisker`, `weasel`, and `pirate` fold to these), plus `portrait_whisker_male` and `portrait_whisker_female`.
+- **Ship portraits:** look up `portrait_<ship type>` first (`portrait_TAX_SHIP`, `portrait_COLONIST_SHIP_EMBARK`, `portrait_SUPPLY_SHIP_EMBARK`, `portrait_SUPPLY_SHIP_TRADE`, `portrait_COLONIST_SHIP_TRADE`, `portrait_PIRATE_SHIP`, `portrait_SMUGGLER_TRADER_SHIP`), then fall back to the ship's vanilla faction row:
+  - `TAX_SHIP` -> `portrait_claws`
+  - `COLONIST_SHIP_EMBARK` -> `portrait_whiskers`
+  - `SUPPLY_SHIP_EMBARK`, `PIRATE_SHIP` -> `portrait_weasels`
+
+Overriding `portrait_claws`, for example, changes the claw portrait and the tax ship everywhere.
+
+</details>
+
+<details>
+<summary><span style="font-size: 1.5em">Supply ship offers</span><hr></summary>
+
+The crates the Weasel supply ship offers at a dock come from the `SupplyShipOffers` table (`/Game/Data/SupplyShipOffers`, row struct `SupplyShipOfferDef`). Override or add rows in that table in your mod.
+
+Each row is one candidate crate. The ship's choices are the qualifying rows in the order stored in the table asset, followed by a `Reject` choice added by code (not a row). With no rows, the ship offers only `Reject`.
+
+- **`minPopulation`** / **`maxPopulation`**: the row is offered only when the colony's whisker count is at least `minPopulation` (`0` = no floor) and below `maxPopulation` (`0` = no ceiling). Population is sampled when the ship is scheduled, a few days before it docks.
+- **`costTuneKey`**: row name in `SystemTunes` giving the base cost. A missing key counts as `0` (logs one line).
+- **`costAddMultiplier`**, **`costAddDivisor`**: adds `(population * 3 + arrival day) * costAddMultiplier / costAddDivisor` to the base cost (a divisor below `1` counts as `1`).
+- **`resources`**: list of resources in the crate, each with:
+  - `resource`: resource name (an empty name is skipped, but still consumes a roll).
+  - `minCount`: lowest count.
+  - `maxCount`: base highest count.
+  - `popScaleHalves`: adds `floor(population / 10) * popScaleHalves / 2` to the highest count.
+  - The rolled count is a random integer from `minCount` up to and including that highest count (if the highest count is below `minCount`, it yields `minCount`).
+- **Winter**: if the ship arrives in winter, the cost is multiplied by the `SystemTunes` row `winterSupplyCostMultiplier` (counts are unaffected). The cost is truncated to a whole number after adding the base and again after the winter multiplier.
+- **RNG order**: counts are rolled in row order on the dock's random stream, so reordering rows (or a population change that adds or drops a row) changes the counts of rows after it.
 
 </details>
 
@@ -400,6 +573,18 @@ Finally, you can quickly launch Whiskerwood by clicking the Mod Tools button and
 </details>
 
 <details>
+<summary><span style="font-size: 1.5em">Making materials that work like the game's</span><hr></summary>
+
+Creating Material Instances from Whiskerwood's existing materials is recommended over standalone Materials. Doing so ensures your materials:
+- Support the heat view overlay and winter snow
+- Match the game's shadows, lighting, and visual style
+- Reuse the game's shaders for faster cooks and smaller mod files
+
+[Please follow the guide](Docs/Materials.md)
+
+</details>
+
+<details>
 <summary><span style="font-size: 1.5em">Extra notes (please read!)</span><hr></summary>
 
 If you want to run the same or similar logic in both `BP_Startup` and `BP_MapLoad`, it is recommended to create a third blueprint which the first two can spawn. 
@@ -447,6 +632,8 @@ https://buckminsterfullerene02.github.io/dev-guide/ModSupport/ModKits/DeveloperM
 ## Credits
 
 Project headers are generated by [Suzie](https://github.com/trumank/Suzie) and [jmap_dumper](https://github.com/trumank/jmap). Thank you so much Archengius and trumank for working on these incredible tools!
+
+Native Linux support, macOS material support, faster incremental cooks, the Mod Tools overhaul, material guides, and [Loom](https://github.com/pierrekin/loom) integration were contributed by [pierrekin](https://github.com/pierrekin).
 
 ### Please return the favour!
 

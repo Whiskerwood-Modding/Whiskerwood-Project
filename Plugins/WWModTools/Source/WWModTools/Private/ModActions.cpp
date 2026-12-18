@@ -1,4 +1,5 @@
 #include "ModActions.h"
+#include "CookServer.h"
 #include "GameLaunchers.h"
 #include "WWModToolsSettings.h"
 
@@ -26,6 +27,9 @@
 #include "Dom/JsonObject.h"
 #include "Serialization/JsonWriter.h"
 #include "Serialization/JsonSerializer.h"
+#include "DesktopPlatformModule.h"
+#include "IDesktopPlatform.h"
+#include "Framework/Application/SlateApplication.h"
 #include "ISettingsModule.h"
 #include "Modules/ModuleManager.h"
 #include "NewModDialog.h"
@@ -650,25 +654,29 @@ struct FModCookJob
 {
 	FString ModName;
 	int32 ChunkId = -1;
-	FString ModsRoot;
+	FString OutputRoot;
+	bool bIsExport = false;
 	FString RunUAT;
 	FString Args;
 };
 
-static bool PrepareModCook(const FString& ModName, FModCookJob& OutJob, FString& OutError)
+static bool PrepareModCook(
+	const FString& ModName,
+	FModCookJob& OutJob,
+	FString& OutError,
+	const FString* ExportRoot = nullptr,
+	bool bRequireRunUAT = false)
 {
 	OutJob = FModCookJob();
 	OutJob.ModName = ModName;
 
-	if (!ModActions::ResolveModsInstallRoot(OutJob.ModsRoot, OutError))
+	if (ExportRoot)
 	{
-		return false;
+		OutJob.OutputRoot = *ExportRoot;
+		OutJob.bIsExport = true;
 	}
-
-	OutJob.RunUAT = GetRunUATPath();
-	if (OutJob.RunUAT.IsEmpty())
+	else if (!ModActions::ResolveModsInstallRoot(OutJob.OutputRoot, OutError))
 	{
-		OutError = TEXT("RunUAT not found. Check Whiskerwood Mod Tools settings");
 		return false;
 	}
 
@@ -679,22 +687,39 @@ static bool PrepareModCook(const FString& ModName, FModCookJob& OutJob, FString&
 		return false;
 	}
 
+	if (!bRequireRunUAT)
+	{
+		return true;
+	}
+
+	OutJob.RunUAT = GetRunUATPath();
+	if (OutJob.RunUAT.IsEmpty())
+	{
+		OutError = TEXT("RunUAT not found. Check Whiskerwood Mod Tools settings");
+		return false;
+	}
+
 	const FString ProjectPath =
 		FPaths::ConvertRelativePathToFull(FPaths::GetProjectFilePath());
 	const FString OutputDir =
 		FPaths::ConvertRelativePathToFull(FPaths::ProjectDir());
+	const FString ModsDir =
+		FPaths::ConvertRelativePathToFull(FPaths::ProjectContentDir()) / TEXT("Mods");
 
 	OutJob.Args = FString::Printf(
 		TEXT("BuildCookRun"
 			" -project=\"%s\""
 			" -platform=Win64"
 			" -clientconfig=Shipping"
-			" -build -cook -stage -pak"
+			" -cook -stage -pak -SkipStagingTargets"
+			" -cookdir=\"%s\""
+			" -ChunksToPak=pakchunk%d"
 			" -archive -archivedirectory=\"%s\""
-			" -nocompileeditor -installed -iterativecooking -cookincremental"
+			" -nocompileeditor -nocompileuat -installed -iterativecooking -cookincremental"
 			" -nop4 -utf8output -unattended"
-			" -WaitForUATMutex"),
-		*ProjectPath, *OutputDir);
+			" -WaitForUATMutex"
+			" -AdditionalCookerOptions=\"-ExtraMaterialPlatforms=Mac -notraceserver -CookSkipRequests -NoAssetRegistryCacheWrite -fastexit\""),
+		*ProjectPath, *ModsDir, OutJob.ChunkId, *OutputDir);
 	return true;
 }
 
@@ -823,43 +848,59 @@ static bool RunModCook(
 		return false;
 	}
 
-	OnStatus(TEXT("Installing..."));
+	OnStatus(Job.bIsExport ? TEXT("Exporting...") : TEXT("Installing..."));
 
-	FString InstallError;
-	if (!InstallCookedChunkFiles(Job.ModName, GetCookedPaksDir(), Job.ModsRoot, Job.ChunkId, OutInstalled, InstallError))
+	FString CopyError;
+	if (!InstallCookedChunkFiles(Job.ModName, GetCookedPaksDir(), Job.OutputRoot, Job.ChunkId, OutInstalled, CopyError))
 	{
-		OutError = FString::Printf(TEXT("'%s' install failed: %s"), *Job.ModName, *InstallError);
+		OutError = FString::Printf(
+			TEXT("'%s' %s failed: %s"),
+			*Job.ModName,
+			Job.bIsExport ? TEXT("export") : TEXT("install"),
+			*CopyError);
 		return false;
 	}
 
 	return true;
 }
 
-void ModActions::CookAndInstallMod(const FString& ModName)
+static bool RunModCookWithServer(
+	const FModCookJob& Job,
+	TFunctionRef<void(const FString&)> OnStatus,
+	const TAtomic<bool>* CancelFlag,
+	int32& OutInstalled,
+	FString& OutError)
 {
-	FString ModsRoot, ModsRootError;
-	if (!ResolveModsInstallRoot(ModsRoot, ModsRootError))
+	OutInstalled = 0;
+
+	if (!CookServer::CookAndPakChunk(Job.ChunkId, GetCookedPaksDir(), OnStatus, CancelFlag, OutError))
 	{
-		ShowLauncherError(ModsRootError);
-		return;
+		return false;
 	}
 
-	FModInfo Info;
-	if (!EnsureModInfo(ModName, Info)) return;
+	OnStatus(Job.bIsExport ? TEXT("Exporting...") : TEXT("Installing..."));
 
-	FModCookJob Job;
-	FString PrepareError;
-	if (!PrepareModCook(ModName, Job, PrepareError))
+	FString CopyError;
+	if (!InstallCookedChunkFiles(Job.ModName, GetCookedPaksDir(), Job.OutputRoot, Job.ChunkId, OutInstalled, CopyError))
 	{
-		ShowNotification(PrepareError, false);
-		return;
+		OutError = FString::Printf(
+			TEXT("'%s' %s failed: %s"),
+			*Job.ModName,
+			Job.bIsExport ? TEXT("export") : TEXT("install"),
+			*CopyError);
+		return false;
 	}
 
+	return true;
+}
+
+static void RunModCookAsync(const FModCookJob& Job)
+{
 	const TSharedRef<TAtomic<bool>, ESPMode::ThreadSafe> bCancelRequested =
 		MakeShared<TAtomic<bool>, ESPMode::ThreadSafe>(false);
 
 	FNotificationInfo NotificationInfo(
-		FText::FromString(FString::Printf(TEXT("Cooking '%s'"), *ModName)));
+		FText::FromString(FString::Printf(TEXT("Cooking '%s'"), *Job.ModName)));
 	NotificationInfo.bFireAndForget = false;
 	NotificationInfo.bUseThrobber = true;
 	NotificationInfo.bUseSuccessFailIcons = true;
@@ -867,7 +908,7 @@ void ModActions::CookAndInstallMod(const FString& ModName)
 	NotificationInfo.ExpireDuration = 6.f;
 	NotificationInfo.ButtonDetails.Add(FNotificationButtonInfo(
 		FText::FromString(TEXT("Cancel")),
-		FText::FromString(TEXT("Cancel cooking and installation")),
+		FText::FromString(Job.bIsExport ? TEXT("Cancel cooking and export") : TEXT("Cancel cooking and installation")),
 		FSimpleDelegate::CreateLambda([bCancelRequested]()
 		{
 			bCancelRequested->Store(true);
@@ -910,7 +951,7 @@ void ModActions::CookAndInstallMod(const FString& ModName)
 
 		int32 Installed = 0;
 		FString Error;
-		const bool bOk = RunModCook(
+		const bool bOk = RunModCookWithServer(
 			Job,
 			[&](const FString& Status)
 			{
@@ -920,10 +961,77 @@ void ModActions::CookAndInstallMod(const FString& ModName)
 			Installed,
 			Error);
 
-		FinishNotif(
-			bOk ? FString::Printf(TEXT("'%s' installed (%d file(s))"), *Job.ModName, Installed) : Error,
-			bOk);
+		FString DoneMessage = Error;
+		if (bOk)
+		{
+			DoneMessage = Job.bIsExport
+				? FString::Printf(TEXT("'%s' exported (%d file(s)) to %s"),
+					*Job.ModName, Installed, *(Job.OutputRoot / Job.ModName))
+				: FString::Printf(TEXT("'%s' installed (%d file(s))"), *Job.ModName, Installed);
+		}
+		FinishNotif(DoneMessage, bOk);
 	});
+}
+
+void ModActions::CookAndInstallMod(const FString& ModName)
+{
+	FString ModsRoot, ModsRootError;
+	if (!ResolveModsInstallRoot(ModsRoot, ModsRootError))
+	{
+		ShowLauncherError(ModsRootError);
+		return;
+	}
+
+	FModInfo Info;
+	if (!EnsureModInfo(ModName, Info)) return;
+
+	FModCookJob Job;
+	FString PrepareError;
+	if (!PrepareModCook(ModName, Job, PrepareError))
+	{
+		ShowNotification(PrepareError, false);
+		return;
+	}
+
+	RunModCookAsync(Job);
+}
+
+void ModActions::CookAndExportMod(const FString& ModName)
+{
+	FModInfo Info;
+	if (!EnsureModInfo(ModName, Info)) return;
+
+	IDesktopPlatform* DesktopPlatform = FDesktopPlatformModule::Get();
+	if (!DesktopPlatform)
+	{
+		ShowNotification(TEXT("Folder picker unavailable on this platform"), false);
+		return;
+	}
+
+	FString SelectedDir;
+	const void* ParentWindowHandle =
+		FSlateApplication::IsInitialized()
+			? FSlateApplication::Get().FindBestParentWindowHandleForDialogs(nullptr)
+			: nullptr;
+	const FString DefaultPath = FPaths::ConvertRelativePathToFull(FPaths::ProjectDir());
+	if (!DesktopPlatform->OpenDirectoryDialog(
+			ParentWindowHandle,
+			FString::Printf(TEXT("Select export folder for '%s'"), *ModName),
+			DefaultPath,
+			SelectedDir))
+	{
+		return;
+	}
+
+	FModCookJob Job;
+	FString PrepareError;
+	if (!PrepareModCook(ModName, Job, PrepareError, &SelectedDir))
+	{
+		ShowNotification(PrepareError, false);
+		return;
+	}
+
+	RunModCookAsync(Job);
 }
 
 bool ModActions::CookAndInstallModSync(const FString& ModName, FString& OutError)
@@ -934,7 +1042,7 @@ bool ModActions::CookAndInstallModSync(const FString& ModName, FString& OutError
 	}
 
 	FModCookJob Job;
-	if (!PrepareModCook(ModName, Job, OutError))
+	if (!PrepareModCook(ModName, Job, OutError, nullptr, /*bRequireRunUAT=*/true))
 	{
 		return false;
 	}
@@ -953,9 +1061,41 @@ bool ModActions::CookAndInstallModSync(const FString& ModName, FString& OutError
 	if (bOk)
 	{
 		UE_LOG(LogWWModTools, Display, TEXT("'%s' installed (%d file(s)) in %s"),
-			*ModName, Installed, *(Job.ModsRoot / ModName));
+			*ModName, Installed, *(Job.OutputRoot / ModName));
 	}
 	return bOk;
+}
+
+void ModActions::ClearCookCache()
+{
+	const EAppReturnType::Type Choice = FMessageDialog::Open(
+		EAppMsgType::YesNo,
+		FText::FromString(TEXT("Delete Saved/Cooked?\n\nThe next mod cook will be a clean cook.")));
+	if (Choice != EAppReturnType::Yes)
+	{
+		return;
+	}
+
+	CookServer::Shutdown();
+
+	IFileManager& FM = IFileManager::Get();
+	const FString SavedDir = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir());
+	const FString CookedDir = SavedDir / TEXT("Cooked");
+
+	bool bOk = true;
+	if (FM.DirectoryExists(*CookedDir) && !FM.DeleteDirectory(*CookedDir, false, true))
+	{
+		UE_LOG(LogWWModTools, Warning, TEXT("Failed to remove %s"), *CookedDir);
+		bOk = false;
+	}
+	FM.DeleteDirectory(*(SavedDir / TEXT("DirectPak")), false, true);
+	FM.DeleteDirectory(*(SavedDir / TEXT("CookServerLoop")), false, true);
+
+	ShowNotification(
+		bOk
+			? TEXT("Cook cache cleared")
+			: TEXT("Could not clear Saved/Cooked. Is a cook running?"),
+		bOk);
 }
 
 void ModActions::InstallMod(const FString& ModName)

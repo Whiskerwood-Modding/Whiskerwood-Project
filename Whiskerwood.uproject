@@ -20,6 +20,14 @@
 			"Enabled": true
 		},
 		{
+			"Name": "Meatload",
+			"Enabled": true
+		},
+		{
+			"Name": "Loom",
+			"Enabled": true
+		},
+		{
 			"Name": "AsyncLoadingScreen",
 			"Enabled": false
 		},
