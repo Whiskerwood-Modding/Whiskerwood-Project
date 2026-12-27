@@ -1,8 +1,8 @@
 {
-  "ExportDate": "2026-12-15 11:58:58",
+  "ExportDate": "2026-12-26 00:50:28",
   "TotalDataTables": 45,
   "TotalDataAssets": 20,
-  "TotalUniqueValues": 9857,
+  "TotalUniqueValues": 9905,
   "DataTables": {
     "Whiskerwood/Content/Data/AchievementsTables": {
       "ACH.010.EMBARK": {
@@ -1529,6 +1529,21 @@
         "productivityMod": "40",
         "severity_mastersync": "None",
         "speedMod": "40",
+        "useResourceData": "False"
+      },
+      "mod.policy.terraformSpeed": {
+        "Category": "world",
+        "Description": "policy.desc.terraformSpeed",
+        "DisplayName": "policy.title.terraformSpeed",
+        "Icon": "Texture2D'Whiskerwood/Content/Assets/Icons/icons8-shovel-64.icons8-shovel-64'",
+        "additionalStacks": "0",
+        "canStack": "False",
+        "carryMod": "0",
+        "expires": "False",
+        "hiddenMod": "False",
+        "productivityMod": "100",
+        "severity_mastersync": "None",
+        "speedMod": "50",
         "useResourceData": "False"
       },
       "mod.rawFoodComplaint": {
@@ -4011,6 +4026,12 @@
       "openfolder": {
         "Sound": "SoundCue'Whiskerwood/Content/Audio/Commission_Sounds/cues/SwitchTab_Cue.SwitchTab_Cue'"
       },
+      "padHoldAbort": {
+        "Sound": "SoundCue'Whiskerwood/Content/Audio/misc/UltimateSfxLib/UI_Clicks/hold_cancel.hold_cancel'"
+      },
+      "padHoldRise": {
+        "Sound": "SoundCue'Whiskerwood/Content/Audio/misc/UltimateSfxLib/Pirate_Sounds_Pro/Writing_on_map/WritingHold_Cue.WritingHold_Cue'"
+      },
       "pageflip": {
         "Sound": "SoundCue'Whiskerwood/Content/Audio/misc/wavs/PaperFlip.PaperFlip'"
       },
@@ -4031,6 +4052,9 @@
       },
       "placetrain": {
         "Sound": "SoundCue'Whiskerwood/Content/Audio/misc/UltimateSfxLib/Pirate_Sounds_Pro/Cannon_recharge/Train_Placed.Train_Placed'"
+      },
+      "plugTheLeaks": {
+        "Sound": "SoundCue'Whiskerwood/Content/Audio/misc/UltimateSfxLib/Pirate_Sounds_Pro/Footsteps__Wooden_leg_/Wood_Impact.Wood_Impact'"
       },
       "port_Commit": {
         "Sound": "SoundCue'Whiskerwood/Content/Audio/misc/wavs/SignDocs.SignDocs'"
@@ -5128,6 +5152,17 @@
         "nDays": "3",
         "negative": "False"
       },
+      "policy.catalyst": {
+        "Description": "",
+        "EffectType": "Policy",
+        "Name": "policy.catalyst",
+        "associatedModifier": "None",
+        "associatedSystemFlag": "None",
+        "iconTexture": "0",
+        "informExpired": "False",
+        "nDays": "0",
+        "negative": "False"
+      },
       "policy.coldresist": {
         "Description": "",
         "EffectType": "Policy",
@@ -5176,6 +5211,17 @@
         "Description": "",
         "EffectType": "Policy",
         "Name": "",
+        "associatedModifier": "None",
+        "associatedSystemFlag": "None",
+        "iconTexture": "0",
+        "informExpired": "False",
+        "nDays": "0",
+        "negative": "False"
+      },
+      "policy.fastEducation": {
+        "Description": "",
+        "EffectType": "Policy",
+        "Name": "policy.fastEducation",
         "associatedModifier": "None",
         "associatedSystemFlag": "None",
         "iconTexture": "0",
@@ -5241,7 +5287,18 @@
       "policy.intimidation": {
         "Description": "",
         "EffectType": "Policy",
-        "Name": "",
+        "Name": "policy.intimidation",
+        "associatedModifier": "None",
+        "associatedSystemFlag": "None",
+        "iconTexture": "0",
+        "informExpired": "False",
+        "nDays": "0",
+        "negative": "False"
+      },
+      "policy.plugTheLeaks": {
+        "Description": "",
+        "EffectType": "Policy",
+        "Name": "policy.plugTheLeaks",
         "associatedModifier": "None",
         "associatedSystemFlag": "None",
         "iconTexture": "0",
@@ -5308,6 +5365,17 @@
         "Description": "",
         "EffectType": "Policy",
         "Name": "",
+        "associatedModifier": "None",
+        "associatedSystemFlag": "None",
+        "iconTexture": "0",
+        "informExpired": "False",
+        "nDays": "0",
+        "negative": "False"
+      },
+      "policy.terraformSpeed": {
+        "Description": "",
+        "EffectType": "Policy",
+        "Name": "policy.terraformSpeed",
         "associatedModifier": "None",
         "associatedSystemFlag": "None",
         "iconTexture": "0",
@@ -5414,6 +5482,17 @@
         "nDays": "3",
         "negative": "False"
       },
+      "worldeffect.fishStocking": {
+        "Description": "worldeffect.desc.fishStocking",
+        "EffectType": "Standard",
+        "Name": "worldeffect.fishStocking",
+        "associatedModifier": "None",
+        "associatedSystemFlag": "None",
+        "iconTexture": "Texture2D'Whiskerwood/Content/Assets/Icons/icons8-fishing-hook-90.icons8-fishing-hook-90'",
+        "informExpired": "False",
+        "nDays": "3",
+        "negative": "False"
+      },
       "worldeffect.goodwill": {
         "Description": "worldeffect.desc.goodwill",
         "EffectType": "Standard",
@@ -5501,6 +5580,17 @@
         "informExpired": "False",
         "nDays": "0",
         "negative": "True"
+      },
+      "worldeffect.researchBooks": {
+        "Description": "worldeffect.desc.researchBooks",
+        "EffectType": "Standard",
+        "Name": "worldeffect.researchBooks",
+        "associatedModifier": "None",
+        "associatedSystemFlag": "None",
+        "iconTexture": "Texture2D'Whiskerwood/Content/Assets/Icons/BoardGameIcons/book_closed.book_closed'",
+        "informExpired": "False",
+        "nDays": "3",
+        "negative": "False"
       },
       "worldeffect.richFuel": {
         "Description": "worldeffect.desc.richFuel",
@@ -7800,6 +7890,17 @@
         "popCostMultiplier": "0",
         "unlockCost": "0"
       },
+      "policy.catalyst": {
+        "Icon": "Texture2D'Whiskerwood/Content/Assets/Icons/icons8-gauge-100.icons8-gauge-100'",
+        "RequiredUnlock": "None",
+        "baseCost": "2",
+        "costUnit": "policy.costUnit.perCatalystTrigger",
+        "descKey": "policy.desc.catalyst",
+        "nameKey": "policy.title.catalyst",
+        "policyGroup": "policygroup_weasels",
+        "popCostMultiplier": "0",
+        "unlockCost": "200"
+      },
       "policy.coldresist": {
         "Icon": "Texture2D'Whiskerwood/Content/Assets/Icons/icons8-frost-100.icons8-frost-100'",
         "RequiredUnlock": "None",
@@ -7852,6 +7953,17 @@
         "descKey": "policy.desc.extrawood",
         "nameKey": "policy.title.extrawood",
         "policyGroup": "policygroup_weasels",
+        "popCostMultiplier": "0",
+        "unlockCost": "200"
+      },
+      "policy.fastEducation": {
+        "Icon": "Texture2D'Whiskerwood/Content/Assets/Icons/icons8-book-100.icons8-book-100'",
+        "RequiredUnlock": "None",
+        "baseCost": "5",
+        "costUnit": "policy.costUnit.perMinuteTraining",
+        "descKey": "policy.desc.fastEducation",
+        "nameKey": "policy.title.fastEducation",
+        "policyGroup": "policygroup_whiskers",
         "popCostMultiplier": "0",
         "unlockCost": "200"
       },
@@ -7943,6 +8055,17 @@
         "popCostMultiplier": "0",
         "unlockCost": "0"
       },
+      "policy.plugTheLeaks": {
+        "Icon": "Texture2D'Whiskerwood/Content/Assets/Icons/icons8-explosion-full.icons8-explosion-full'",
+        "RequiredUnlock": "None",
+        "baseCost": "4",
+        "costUnit": "policy.costUnit.perNegation",
+        "descKey": "policy.desc.plugTheLeaks",
+        "nameKey": "policy.title.plugTheLeaks",
+        "policyGroup": "policygroup_claws",
+        "popCostMultiplier": "0",
+        "unlockCost": "200"
+      },
       "policy.productivity": {
         "Icon": "Texture2D'Whiskerwood/Content/Assets/Icons/icons8-gear-100.icons8-gear-100'",
         "RequiredUnlock": "None",
@@ -7983,6 +8106,17 @@
         "costUnit": "policy.costUnit.perMinedResource",
         "descKey": "policy.desc.stripmine",
         "nameKey": "policy.title.stripmine",
+        "policyGroup": "policygroup_weasels",
+        "popCostMultiplier": "0",
+        "unlockCost": "150"
+      },
+      "policy.terraformSpeed": {
+        "Icon": "Texture2D'Whiskerwood/Content/Assets/Icons/icons8-shovel-64.icons8-shovel-64'",
+        "RequiredUnlock": "None",
+        "baseCost": "1",
+        "costUnit": "policy.costUnit.perDropoff",
+        "descKey": "policy.desc.terraformSpeed",
+        "nameKey": "policy.title.terraformSpeed",
         "policyGroup": "policygroup_weasels",
         "popCostMultiplier": "0",
         "unlockCost": "150"
@@ -14041,7 +14175,7 @@
       "unlock.policies": {
         "Description": "",
         "IsHidden": "False",
-        "Title": "Town Hall Built",
+        "Title": "building.townhall",
         "associatedGridActor": "None",
         "associatedRecipe": "None",
         "childUnlocks": [],
@@ -16794,6 +16928,7 @@
                 "asEffectToSpawn": "None",
                 "asResourceCollection": {
                   "counts": {
+                    "pirate_favor": "1",
                     "pirate_protection": "21"
                   }
                 },
@@ -16849,6 +16984,7 @@
                 "asEffectToSpawn": "None",
                 "asResourceCollection": {
                   "counts": {
+                    "pirate_favor": "1",
                     "pirate_protection": "8"
                   }
                 },
@@ -16904,6 +17040,7 @@
                 "asEffectToSpawn": "None",
                 "asResourceCollection": {
                   "counts": {
+                    "pirate_favor": "1",
                     "pirate_protection": "8"
                   }
                 },
@@ -16948,6 +17085,7 @@
                 "asEffectToSpawn": "None",
                 "asResourceCollection": {
                   "counts": {
+                    "pirate_favor": "1",
                     "pirate_protection": "13"
                   }
                 },
@@ -16992,6 +17130,7 @@
                 "asEffectToSpawn": "None",
                 "asResourceCollection": {
                   "counts": {
+                    "pirate_favor": "1",
                     "pirate_protection": "5"
                   }
                 },
@@ -17036,6 +17175,7 @@
                 "asEffectToSpawn": "None",
                 "asResourceCollection": {
                   "counts": {
+                    "pirate_favor": "1",
                     "pirate_protection": "5"
                   }
                 },
@@ -17661,6 +17801,7 @@
               "resultType": "EActionResultType::ResourceReward"
             },
             "Chosen": "False",
+            "Weight": "1",
             "titleKey": "reward.mechanical"
           },
           {
@@ -17679,6 +17820,7 @@
               "resultType": "EActionResultType::ResourceReward"
             },
             "Chosen": "False",
+            "Weight": "1",
             "titleKey": "reward.food"
           },
           {
@@ -17697,6 +17839,7 @@
               "resultType": "EActionResultType::ResourceReward"
             },
             "Chosen": "False",
+            "Weight": "1",
             "titleKey": "reward.materialWood"
           },
           {
@@ -17715,6 +17858,7 @@
               "resultType": "EActionResultType::ResourceReward"
             },
             "Chosen": "False",
+            "Weight": "1",
             "titleKey": "reward.materialStone"
           },
           {
@@ -17732,6 +17876,7 @@
               "resultType": "EActionResultType::ResourceReward"
             },
             "Chosen": "False",
+            "Weight": "1",
             "titleKey": "reward.fuel"
           },
           {
@@ -17750,6 +17895,7 @@
               "resultType": "EActionResultType::ResourceReward"
             },
             "Chosen": "False",
+            "Weight": "1",
             "titleKey": "reward.metals"
           },
           {
@@ -17765,6 +17911,7 @@
               "resultType": "EActionResultType::AgentReward"
             },
             "Chosen": "False",
+            "Weight": "1",
             "titleKey": "reward.whisker"
           },
           {
@@ -17784,6 +17931,7 @@
               "resultType": "EActionResultType::ResourceReward"
             },
             "Chosen": "False",
+            "Weight": "1",
             "titleKey": "reward.medicine"
           },
           {
@@ -17802,6 +17950,7 @@
               "resultType": "EActionResultType::ResourceReward"
             },
             "Chosen": "False",
+            "Weight": "1",
             "titleKey": "reward.farmSupplies"
           },
           {
@@ -17820,6 +17969,7 @@
               "resultType": "EActionResultType::ResourceReward"
             },
             "Chosen": "False",
+            "Weight": "1",
             "titleKey": "reward.clothes"
           },
           {
@@ -17838,7 +17988,58 @@
               "resultType": "EActionResultType::ResourceReward"
             },
             "Chosen": "False",
+            "Weight": "1",
             "titleKey": "reward.metalsalt"
+          },
+          {
+            "ActionResult": {
+              "agentSpawnParams": [
+                {
+                  "Name": "",
+                  "bOverrideEducation": "True",
+                  "bOverrideGuild": "False",
+                  "bOverrideName": "False",
+                  "education": "EAgentEducation::Apprentice",
+                  "guild": "None"
+                }
+              ],
+              "asCount": "1",
+              "asEffectToSpawn": "None",
+              "asResourceCollection": {
+                "counts": {}
+              },
+              "asUnlock": "None",
+              "mustHaveResourceToTrigger": "False",
+              "resultType": "EActionResultType::AgentReward"
+            },
+            "Chosen": "False",
+            "Weight": "0.25",
+            "titleKey": "reward.workRelease"
+          },
+          {
+            "ActionResult": {
+              "agentSpawnParams": [
+                {
+                  "Name": "",
+                  "bOverrideEducation": "True",
+                  "bOverrideGuild": "False",
+                  "bOverrideName": "False",
+                  "education": "EAgentEducation::Educated",
+                  "guild": "None"
+                }
+              ],
+              "asCount": "1",
+              "asEffectToSpawn": "None",
+              "asResourceCollection": {
+                "counts": {}
+              },
+              "asUnlock": "None",
+              "mustHaveResourceToTrigger": "False",
+              "resultType": "EActionResultType::AgentReward"
+            },
+            "Chosen": "False",
+            "Weight": "0.25",
+            "titleKey": "reward.workRelease"
           }
         ],
         "choices_worldEffects": [
@@ -17855,6 +18056,7 @@
               "resultType": "EActionResultType::EffectSpawn"
             },
             "Chosen": "False",
+            "Weight": "1",
             "titleKey": "None"
           },
           {
@@ -17870,6 +18072,7 @@
               "resultType": "EActionResultType::EffectSpawn"
             },
             "Chosen": "False",
+            "Weight": "1",
             "titleKey": "None"
           },
           {
@@ -17885,6 +18088,39 @@
               "resultType": "EActionResultType::EffectSpawn"
             },
             "Chosen": "False",
+            "Weight": "1",
+            "titleKey": "None"
+          },
+          {
+            "ActionResult": {
+              "agentSpawnParams": [],
+              "asCount": "0",
+              "asEffectToSpawn": "worldeffect.fishStocking",
+              "asResourceCollection": {
+                "counts": {}
+              },
+              "asUnlock": "None",
+              "mustHaveResourceToTrigger": "False",
+              "resultType": "EActionResultType::EffectSpawn"
+            },
+            "Chosen": "False",
+            "Weight": "1",
+            "titleKey": "None"
+          },
+          {
+            "ActionResult": {
+              "agentSpawnParams": [],
+              "asCount": "0",
+              "asEffectToSpawn": "worldeffect.researchBooks",
+              "asResourceCollection": {
+                "counts": {}
+              },
+              "asUnlock": "None",
+              "mustHaveResourceToTrigger": "False",
+              "resultType": "EActionResultType::EffectSpawn"
+            },
+            "Chosen": "False",
+            "Weight": "1",
             "titleKey": "None"
           }
         ],
@@ -17896,7 +18132,7 @@
           "nMinWorldEffects": "1",
           "nOptions": "5",
           "percentChanceToShowTechnology": "0.5",
-          "percentChanceToShowWorldEffect": "0.33"
+          "percentChanceToShowWorldEffect": "0.45"
         },
         "previewResources": [
           "tools",
@@ -17923,6 +18159,7 @@
               "resultType": "EActionResultType::ResourceReward"
             },
             "Chosen": "False",
+            "Weight": "1",
             "titleKey": "reward.food"
           },
           {
@@ -17941,6 +18178,7 @@
               "resultType": "EActionResultType::ResourceReward"
             },
             "Chosen": "False",
+            "Weight": "1",
             "titleKey": "reward.materialWood"
           },
           {
@@ -17959,6 +18197,7 @@
               "resultType": "EActionResultType::ResourceReward"
             },
             "Chosen": "False",
+            "Weight": "1",
             "titleKey": "reward.materialStone"
           },
           {
@@ -17976,6 +18215,7 @@
               "resultType": "EActionResultType::ResourceReward"
             },
             "Chosen": "False",
+            "Weight": "1",
             "titleKey": "reward.fuel"
           },
           {
@@ -17991,6 +18231,7 @@
               "resultType": "EActionResultType::AgentReward"
             },
             "Chosen": "False",
+            "Weight": "1",
             "titleKey": "reward.whisker"
           },
           {
@@ -18008,6 +18249,7 @@
               "resultType": "EActionResultType::ResourceReward"
             },
             "Chosen": "False",
+            "Weight": "1",
             "titleKey": "reward.clothes"
           }
         ],
@@ -18046,6 +18288,7 @@
               "resultType": "EActionResultType::ResourceReward"
             },
             "Chosen": "False",
+            "Weight": "1",
             "titleKey": "reward.mechanical"
           },
           {
@@ -18064,6 +18307,7 @@
               "resultType": "EActionResultType::ResourceReward"
             },
             "Chosen": "False",
+            "Weight": "1",
             "titleKey": "reward.food"
           },
           {
@@ -18082,6 +18326,7 @@
               "resultType": "EActionResultType::ResourceReward"
             },
             "Chosen": "False",
+            "Weight": "1",
             "titleKey": "reward.materialWood"
           },
           {
@@ -18100,6 +18345,7 @@
               "resultType": "EActionResultType::ResourceReward"
             },
             "Chosen": "False",
+            "Weight": "1",
             "titleKey": "reward.materialStone"
           },
           {
@@ -18117,6 +18363,7 @@
               "resultType": "EActionResultType::ResourceReward"
             },
             "Chosen": "False",
+            "Weight": "1",
             "titleKey": "reward.fuel"
           },
           {
@@ -18135,6 +18382,7 @@
               "resultType": "EActionResultType::ResourceReward"
             },
             "Chosen": "False",
+            "Weight": "1",
             "titleKey": "reward.metals"
           },
           {
@@ -18150,6 +18398,7 @@
               "resultType": "EActionResultType::AgentReward"
             },
             "Chosen": "False",
+            "Weight": "1",
             "titleKey": "reward.whisker"
           },
           {
@@ -18168,6 +18417,7 @@
               "resultType": "EActionResultType::ResourceReward"
             },
             "Chosen": "False",
+            "Weight": "1",
             "titleKey": "reward.clothes"
           },
           {
@@ -18186,7 +18436,33 @@
               "resultType": "EActionResultType::ResourceReward"
             },
             "Chosen": "False",
+            "Weight": "1",
             "titleKey": "reward.metalsalt"
+          },
+          {
+            "ActionResult": {
+              "agentSpawnParams": [
+                {
+                  "Name": "",
+                  "bOverrideEducation": "True",
+                  "bOverrideGuild": "False",
+                  "bOverrideName": "False",
+                  "education": "EAgentEducation::Apprentice",
+                  "guild": "None"
+                }
+              ],
+              "asCount": "1",
+              "asEffectToSpawn": "None",
+              "asResourceCollection": {
+                "counts": {}
+              },
+              "asUnlock": "None",
+              "mustHaveResourceToTrigger": "False",
+              "resultType": "EActionResultType::AgentReward"
+            },
+            "Chosen": "False",
+            "Weight": "0.25",
+            "titleKey": "reward.workRelease"
           }
         ],
         "choices_worldEffects": [],
@@ -21107,7 +21383,9 @@
         "Quality": "0",
         "SupportedImprovements": [],
         "TooltipTags": [],
-        "Variants": [],
+        "Variants": [
+          "farm_mirror"
+        ],
         "asHouseTier": "0",
         "asIndustryDef": "None",
         "catalyst": "None",
@@ -21139,6 +21417,50 @@
         "structureType": "Gatherer",
         "supportedIndustryRecipes": [],
         "toolbarGroup": "farming",
+        "toolbarGroupSort": "10",
+        "unlockPrerequisite": "unlock.farm",
+        "useCustomIcon": "False",
+        "workerColor": "9CBA2E (FColor)"
+      },
+      "farm_mirror": {
+        "Description": "building.farm.desc",
+        "GridActor": "BlueprintGeneratedClass'Whiskerwood/Content/GridActors/farm_Mirror.farm_Mirror_C'",
+        "Icon": "Texture2D'Whiskerwood/Content/Assets/Icons/icons8-farm-100.icons8-farm-100'",
+        "Quality": "0",
+        "SupportedImprovements": [],
+        "TooltipTags": [],
+        "Variants": [],
+        "asHouseTier": "0",
+        "asIndustryDef": "None",
+        "catalyst": "None",
+        "constructionTime": "55",
+        "cost1": "planks",
+        "cost2": "None",
+        "cost3": "None",
+        "cost4": "None",
+        "ct1": "8",
+        "ct2": "0",
+        "ct3": "0",
+        "ct4": "0",
+        "customBuildCue": "0",
+        "decorType": "None",
+        "detailCue": "0",
+        "guildSpecialty": "guild_farmers",
+        "hardLabor": "False",
+        "industrialLabor": "False",
+        "isDraggableWall": "False",
+        "limitOne": "False",
+        "maxAgents_contextual": "2",
+        "maxHealth": "1",
+        "minMaintenanceInterval": "0",
+        "norefund": "False",
+        "randomlyRotate": "False",
+        "refundRule": "fullrefund",
+        "requiresConstruction": "True",
+        "stringKey": "building.farm",
+        "structureType": "Gatherer",
+        "supportedIndustryRecipes": [],
+        "toolbarGroup": "None",
         "toolbarGroupSort": "10",
         "unlockPrerequisite": "unlock.farm",
         "useCustomIcon": "False",
@@ -25820,8 +26142,54 @@
         "TooltipTags": [
           "tag.extraHealth"
         ],
+        "Variants": [],
+        "asHouseTier": "0",
+        "asIndustryDef": "None",
+        "catalyst": "None",
+        "constructionTime": "10",
+        "cost1": "bricks",
+        "cost2": "None",
+        "cost3": "None",
+        "cost4": "None",
+        "ct1": "20",
+        "ct2": "0",
+        "ct3": "0",
+        "ct4": "0",
+        "customBuildCue": "0",
+        "decorType": "None",
+        "detailCue": "0",
+        "guildSpecialty": "None",
+        "hardLabor": "False",
+        "industrialLabor": "False",
+        "isDraggableWall": "False",
+        "limitOne": "False",
+        "maxAgents_contextual": "0",
+        "maxHealth": "60",
+        "minMaintenanceInterval": "0",
+        "norefund": "False",
+        "randomlyRotate": "False",
+        "refundRule": "fullrefund",
+        "requiresConstruction": "False",
+        "stringKey": "building.stonedec_arch",
+        "structureType": "Other",
+        "supportedIndustryRecipes": [],
+        "toolbarGroup": "None",
+        "toolbarGroupSort": "50",
+        "unlockPrerequisite": "unlock.stonedec_fullarch",
+        "useCustomIcon": "False",
+        "workerColor": "FFFFFF (FColor)"
+      },
+      "stonedec_fullarch_long": {
+        "Description": "building.stonedec_arch.desc",
+        "GridActor": "BlueprintGeneratedClass'Whiskerwood/Content/GridActors/decor/stone/combined_arch_long.combined_arch_long_C'",
+        "Icon": "0",
+        "Quality": "0",
+        "SupportedImprovements": [],
+        "TooltipTags": [
+          "tag.extraHealth"
+        ],
         "Variants": [
-          "stonedec_fullarch_long",
+          "stonedec_fullarch",
           "stonedec_fullarch_short"
         ],
         "asHouseTier": "0",
@@ -25855,52 +26223,6 @@
         "structureType": "Other",
         "supportedIndustryRecipes": [],
         "toolbarGroup": "stoneDec",
-        "toolbarGroupSort": "50",
-        "unlockPrerequisite": "unlock.stonedec_fullarch",
-        "useCustomIcon": "False",
-        "workerColor": "FFFFFF (FColor)"
-      },
-      "stonedec_fullarch_long": {
-        "Description": "building.stonedec_arch.desc",
-        "GridActor": "BlueprintGeneratedClass'Whiskerwood/Content/GridActors/decor/stone/combined_arch_long.combined_arch_long_C'",
-        "Icon": "0",
-        "Quality": "0",
-        "SupportedImprovements": [],
-        "TooltipTags": [
-          "tag.extraHealth"
-        ],
-        "Variants": [],
-        "asHouseTier": "0",
-        "asIndustryDef": "None",
-        "catalyst": "None",
-        "constructionTime": "10",
-        "cost1": "bricks",
-        "cost2": "None",
-        "cost3": "None",
-        "cost4": "None",
-        "ct1": "20",
-        "ct2": "0",
-        "ct3": "0",
-        "ct4": "0",
-        "customBuildCue": "0",
-        "decorType": "None",
-        "detailCue": "0",
-        "guildSpecialty": "None",
-        "hardLabor": "False",
-        "industrialLabor": "False",
-        "isDraggableWall": "False",
-        "limitOne": "False",
-        "maxAgents_contextual": "0",
-        "maxHealth": "60",
-        "minMaintenanceInterval": "0",
-        "norefund": "False",
-        "randomlyRotate": "False",
-        "refundRule": "fullrefund",
-        "requiresConstruction": "False",
-        "stringKey": "building.stonedec_arch",
-        "structureType": "Other",
-        "supportedIndustryRecipes": [],
-        "toolbarGroup": "None",
         "toolbarGroupSort": "0",
         "unlockPrerequisite": "unlock.stonedec_fullarch",
         "useCustomIcon": "False",
@@ -28473,6 +28795,9 @@
       "stonedec_fullarch": {
         "Icon": "Texture2D'Whiskerwood/Content/Assets/Rendered/Icons/Building/stonedec_fullarch.stonedec_fullarch'"
       },
+      "stonedec_fullarch_long": {
+        "Icon": "Texture2D'Whiskerwood/Content/Assets/Rendered/Icons/Building/stonedec_fullarch.stonedec_fullarch'"
+      },
       "stonedec_pedestal": {
         "Icon": "Texture2D'Whiskerwood/Content/Assets/Rendered/Icons/Building/stonedec_pedestal.stonedec_pedestal'"
       },
@@ -28599,6 +28924,8 @@
           "EInputIconButton::AnalogPress_Right": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Xbox/xbox_stick_r_press.xbox_stick_r_press'",
           "EInputIconButton::Analog_Left": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Xbox/xbox_ls.xbox_ls'",
           "EInputIconButton::Analog_Right": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Xbox/xbox_rs.xbox_rs'",
+          "EInputIconButton::Analog_Right_Horizontal": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Xbox/xbox_stick_r_horizontal.xbox_stick_r_horizontal'",
+          "EInputIconButton::Analog_Right_Vertical": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Xbox/xbox_stick_r_vertical.xbox_stick_r_vertical'",
           "EInputIconButton::DPad": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Keyboard/keyboard_arrows.keyboard_arrows'",
           "EInputIconButton::DPad_Down": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Keyboard/keyboard_arrows_down.keyboard_arrows_down'",
           "EInputIconButton::DPad_Left": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Keyboard/keyboard_arrows_left.keyboard_arrows_left'",
@@ -28720,6 +29047,7 @@
           "EInputIconButton::Mouse_Mouse4": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Keyboard/mouse.mouse'",
           "EInputIconButton::Mouse_Mouse5": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Keyboard/mouse.mouse'",
           "EInputIconButton::Mouse_RightClick": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Keyboard/mouse_right.mouse_right'",
+          "EInputIconButton::Mouse_ScrollVertical": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Keyboard/mouse_scroll_vertical.mouse_scroll_vertical'",
           "EInputIconButton::Select": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Keyboard/keyboard_space_symbolic.keyboard_space_symbolic'",
           "EInputIconButton::Shoulder_Left": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Xbox/xbox_lb.xbox_lb'",
           "EInputIconButton::Shoulder_Right": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Xbox/xbox_rb.xbox_rb'",
@@ -28735,6 +29063,8 @@
           "EInputIconButton::AnalogPress_Right": "Texture2D'Whiskerwood/Content/Assets/InputIcons/PlayStation/playstation_stick_r_press.playstation_stick_r_press'",
           "EInputIconButton::Analog_Left": "Texture2D'Whiskerwood/Content/Assets/InputIcons/PlayStation/playstation_button_l3.playstation_button_l3'",
           "EInputIconButton::Analog_Right": "Texture2D'Whiskerwood/Content/Assets/InputIcons/PlayStation/playstation_button_r3.playstation_button_r3'",
+          "EInputIconButton::Analog_Right_Horizontal": "Texture2D'Whiskerwood/Content/Assets/InputIcons/PlayStation/playstation_stick_r_horizontal.playstation_stick_r_horizontal'",
+          "EInputIconButton::Analog_Right_Vertical": "Texture2D'Whiskerwood/Content/Assets/InputIcons/PlayStation/playstation_stick_r_vertical.playstation_stick_r_vertical'",
           "EInputIconButton::DPad": "Texture2D'Whiskerwood/Content/Assets/InputIcons/PlayStation/playstation_dpad.playstation_dpad'",
           "EInputIconButton::DPad_Down": "Texture2D'Whiskerwood/Content/Assets/InputIcons/PlayStation/playstation_dpad_down_outline.playstation_dpad_down_outline'",
           "EInputIconButton::DPad_Left": "Texture2D'Whiskerwood/Content/Assets/InputIcons/PlayStation/playstation_dpad_left_outline.playstation_dpad_left_outline'",
@@ -28759,6 +29089,8 @@
           "EInputIconButton::AnalogPress_Right": "Texture2D'Whiskerwood/Content/Assets/InputIcons/PlayStation/playstation_stick_r_press.playstation_stick_r_press'",
           "EInputIconButton::Analog_Left": "Texture2D'Whiskerwood/Content/Assets/InputIcons/PlayStation/playstation_button_l3.playstation_button_l3'",
           "EInputIconButton::Analog_Right": "Texture2D'Whiskerwood/Content/Assets/InputIcons/PlayStation/playstation_button_r3.playstation_button_r3'",
+          "EInputIconButton::Analog_Right_Horizontal": "Texture2D'Whiskerwood/Content/Assets/InputIcons/PlayStation/playstation_stick_r_horizontal.playstation_stick_r_horizontal'",
+          "EInputIconButton::Analog_Right_Vertical": "Texture2D'Whiskerwood/Content/Assets/InputIcons/PlayStation/playstation_stick_r_vertical.playstation_stick_r_vertical'",
           "EInputIconButton::DPad": "Texture2D'Whiskerwood/Content/Assets/InputIcons/PlayStation/playstation_dpad.playstation_dpad'",
           "EInputIconButton::DPad_Down": "Texture2D'Whiskerwood/Content/Assets/InputIcons/PlayStation/playstation_dpad_down_outline.playstation_dpad_down_outline'",
           "EInputIconButton::DPad_Left": "Texture2D'Whiskerwood/Content/Assets/InputIcons/PlayStation/playstation_dpad_left_outline.playstation_dpad_left_outline'",
@@ -28783,6 +29115,8 @@
           "EInputIconButton::AnalogPress_Right": "Texture2D'Whiskerwood/Content/Assets/InputIcons/PlayStation/playstation_stick_r_press.playstation_stick_r_press'",
           "EInputIconButton::Analog_Left": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Steamdeck/steamdeck_stick_top_l.steamdeck_stick_top_l'",
           "EInputIconButton::Analog_Right": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Steamdeck/steamdeck_stick_top_r.steamdeck_stick_top_r'",
+          "EInputIconButton::Analog_Right_Horizontal": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Steamdeck/steamdeck_stick_r_horizontal.steamdeck_stick_r_horizontal'",
+          "EInputIconButton::Analog_Right_Vertical": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Steamdeck/steamdeck_stick_r_vertical.steamdeck_stick_r_vertical'",
           "EInputIconButton::DPad": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Steamdeck/steamdeck_dpad.steamdeck_dpad'",
           "EInputIconButton::DPad_Down": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Steamdeck/steamdeck_dpad_down_outline.steamdeck_dpad_down_outline'",
           "EInputIconButton::DPad_Left": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Steamdeck/steamdeck_dpad_left_outline.steamdeck_dpad_left_outline'",
@@ -28807,6 +29141,8 @@
           "EInputIconButton::AnalogPress_Right": "Texture2D'Whiskerwood/Content/Assets/InputIcons/PlayStation/playstation_stick_r_press.playstation_stick_r_press'",
           "EInputIconButton::Analog_Left": "Texture2D'Whiskerwood/Content/Assets/InputIcons/PlayStation/playstation_button_l3.playstation_button_l3'",
           "EInputIconButton::Analog_Right": "Texture2D'Whiskerwood/Content/Assets/InputIcons/PlayStation/playstation_button_r3.playstation_button_r3'",
+          "EInputIconButton::Analog_Right_Horizontal": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Switch/switch_stick_r_horizontal.switch_stick_r_horizontal'",
+          "EInputIconButton::Analog_Right_Vertical": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Switch/switch_stick_r_vertical.switch_stick_r_vertical'",
           "EInputIconButton::DPad": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Switch/switch_buttons.switch_buttons'",
           "EInputIconButton::DPad_Down": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Switch/switch_buttons_down_outline.switch_buttons_down_outline'",
           "EInputIconButton::DPad_Left": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Switch/switch_buttons_left_outline.switch_buttons_left_outline'",
@@ -28831,6 +29167,8 @@
           "EInputIconButton::AnalogPress_Right": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Xbox/xbox_stick_r_press.xbox_stick_r_press'",
           "EInputIconButton::Analog_Left": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Xbox/xbox_ls.xbox_ls'",
           "EInputIconButton::Analog_Right": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Xbox/xbox_rs.xbox_rs'",
+          "EInputIconButton::Analog_Right_Horizontal": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Xbox/xbox_stick_r_horizontal.xbox_stick_r_horizontal'",
+          "EInputIconButton::Analog_Right_Vertical": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Xbox/xbox_stick_r_vertical.xbox_stick_r_vertical'",
           "EInputIconButton::DPad": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Xbox/xbox_dpad.xbox_dpad'",
           "EInputIconButton::DPad_Down": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Xbox/xbox_dpad_down.xbox_dpad_down'",
           "EInputIconButton::DPad_Left": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Xbox/xbox_dpad_left.xbox_dpad_left'",
@@ -28855,6 +29193,8 @@
           "EInputIconButton::AnalogPress_Right": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Xbox/xbox_stick_r_press.xbox_stick_r_press'",
           "EInputIconButton::Analog_Left": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Xbox/xbox_ls.xbox_ls'",
           "EInputIconButton::Analog_Right": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Xbox/xbox_rs.xbox_rs'",
+          "EInputIconButton::Analog_Right_Horizontal": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Xbox/xbox_stick_r_horizontal.xbox_stick_r_horizontal'",
+          "EInputIconButton::Analog_Right_Vertical": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Xbox/xbox_stick_r_vertical.xbox_stick_r_vertical'",
           "EInputIconButton::DPad": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Xbox/xbox_dpad.xbox_dpad'",
           "EInputIconButton::DPad_Down": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Xbox/xbox_dpad_down.xbox_dpad_down'",
           "EInputIconButton::DPad_Left": "Texture2D'Whiskerwood/Content/Assets/InputIcons/Xbox/xbox_dpad_left.xbox_dpad_left'",
@@ -30832,11 +31172,17 @@
       "catalyst_consumptionPerCycle": {
         "FloatValue": "0.05"
       },
+      "catalyst_fluidCyclesPerBonus": {
+        "FloatValue": "8"
+      },
       "catalyst_productionBonusesPerResource": {
         "FloatValue": "5"
       },
       "catalyst_productionCyclesPerBonus": {
         "FloatValue": "4"
+      },
+      "catalyst_recklessWearProductions": {
+        "FloatValue": "3"
       },
       "chanceToDie_injury": {
         "FloatValue": "0.25"
@@ -30934,6 +31280,9 @@
       "educationSailorDuration": {
         "FloatValue": "360"
       },
+      "fishRecoveryModifier_fishStocking": {
+        "FloatValue": "2"
+      },
       "gift_minPopulationForBoost": {
         "FloatValue": "21"
       },
@@ -30975,6 +31324,9 @@
       },
       "phaseTransitionTime": {
         "FloatValue": "4"
+      },
+      "pickup_return_cost_weight": {
+        "FloatValue": "1"
       },
       "pirateBribeCost1": {
         "FloatValue": "5"
@@ -40308,7 +40660,7 @@
             "itemKey": "radial_storage",
             "shouldTintIcon": "False",
             "showInWheel": "True",
-            "wheelCenterWidget": "0",
+            "wheelCenterWidget": "WidgetBlueprintGeneratedClass'Whiskerwood/Content/ThirdParty/GenericRadialMenus/UMG/RadialCenter_Storage.RadialCenter_Storage_C'",
             "wheelIconWidget": "0"
           },
           {

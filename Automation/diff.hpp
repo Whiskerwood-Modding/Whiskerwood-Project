@@ -90298,6 +90298,8 @@ class UArcoFunctionLibrary : public UBlueprintFunctionLibrary {
 
     static bool CheckEducation(const EAgentEducation& Target, EAgentEducation query);
     static TArray<FExpectationReason> GetExpectationReasons(const FAgentCharacteristics& characteristics, UClass* config, const UObject* Context);
+    static UWidget* GetWidgetFromName(const UUserWidget* Target, FName Name);
+    static bool IsInputKeyDownForUi(const APlayerController* Target, FKey Key);
     static void SortResourceCollectionByCountDescending(FResourceCollection& Collection);
     static void SortResourceCollectionByMagnitudeDescending(FResourceCollection& Collection);
 };
@@ -90415,6 +90417,7 @@ class UArcoGameInstance : public UBackbone {
     static ESaveLocation InferSaveLocationForSave(const UObject* Context, FString saveName);
     static bool IsPartOfVariantSet(const UObject* Context, FName gridActorKey);
     static bool IsSlotDecorativePartOfVariantSet(const UObject* Context, FName slotDecorativeKey);
+    static bool IsTradeModifierKeyDown(const UObject* Context, FKey Key);
     static void PlayUiSound(UObject* Context, FName soundKey, float Volume);
     static void SaveMetaSave(const UObject* Context);
     static void SetNewMapDifficulty_Debt(const UObject* Context, float difficulty);
@@ -91034,6 +91037,7 @@ struct FClawsGiftChoice {
     FName titleKey;
     FActionResult ActionResult;
     bool Chosen;
+    float Weight;
 };
 
 struct FClawsGiftPool : public FTableRowBase {
@@ -91876,7 +91880,10 @@ enum class EArco_PlayerVerb {
     FOCUS_FLEET_NOTICES = 41,
     FOCUS_MESSAGES = 42,
     INVALID = 43,
-    EArco_MAX = 44,
+    CYCLE_BUILDING = 44,
+    HINT_CAMERA_MOVE = 45,
+    HINT_CAMERA_ZOOM = 46,
+    EArco_MAX = 47,
 };
 
 enum class EAudioSoundPhase {
@@ -93815,6 +93822,9 @@ class UIndustryDetails : public UArcoView {
     void CycleTabs(bool tabRight);
     void EndRecipeSelection();
     void EndStockpileSelection();
+    int32_t GetBaseCyclesPerCatalystBonusOutput() const;
+    int32_t GetEffectiveCyclesPerCatalystBonusOutput() const;
+    bool IsRecklessCatalyzationActive() const;
 };
 
 struct FIndustryHoverState {
@@ -94293,6 +94303,23 @@ class UMinecartHoverWidget : public UArcoWidgetBase {
 
 struct FMissionShip_UiState {
     FDockableShipData dockedShipState;
+};
+
+class UModTraversable : public UActorComponent {
+    FMulticastInlineDelegate OnAgentEntered;
+    FMulticastInlineDelegate OnAgentRemoved;
+    FMulticastInlineDelegate OnSimTick;
+
+    TArray<APrototype_Agent*> GetHeldAgents() const;
+    void ReleaseAgent(APrototype_Agent* Agent, FIntVector cell);
+    void SetHeldAgentTransform(APrototype_Agent* Agent, FVector position, FRotator Rotation);
+    void SetTraversals(const TArray<FModTraversal>& traversals);
+};
+
+struct FModTraversal {
+    FIntVector fromCell;
+    FIntVector toCell;
+    float costSeconds;
 };
 
 struct FModifierCategory_Ui {
@@ -94841,6 +94868,13 @@ struct FPackageDelivery_UiData {
     FServiceRangeCfg serviceRangeInfo;
 };
 
+class UPadHoldSound : public UBlueprintFunctionLibrary {
+
+    static void ShowHoldProgress(UProgressBar* progress, bool armed, float heldSeconds);
+    static UAudioComponent* TickPadHoldSound(UObject* Context, UAudioComponent* Sound, bool armed, float heldSeconds, float holdSeconds);
+    static void UpdatePadHoldFeedback(UObject* Owner, UProgressBar* progress, bool armed, float heldSeconds, float holdSeconds);
+};
+
 class UPadPopupGrid : public UNaviGrid {
 };
 
@@ -95135,6 +95169,9 @@ struct FPlayPawnCfg {
     float padFollowAgentSharpness;
     UMaterialInterface* rtCleanerMat;
     UMaterialParameterCollection* mpcPlanetViewRatio;
+    float padPanCloseZoomMult;
+    float padPanCloseZoomFadeStart;
+    float padPanCloseZoomFadeEnd;
 };
 
 class UPlayerBank : public UObject {
@@ -95159,6 +95196,7 @@ class UPlayerBank : public UObject {
     int32_t drinkCount;
 
     TMap<FName, FResourceStockpileSubcategory> GetDisplayResourcesForSubcategories(FName Category, TSet<FName> subcategories, bool includeDistributorStores);
+    int32_t GetProjectedFoodNeededPerDay() const;
     FPublicOpinionBreakdown GetRecentThoughtsAndApprovalInfo() const;
     int32_t GetResourceCount(FName Resource) const;
     int32_t GetResourceCount_InLogistics(FName Resource) const;
@@ -96287,9 +96325,11 @@ struct FRouteBuilderGraphConfig {
     float TurnRightBias;
     float LateralBias;
     float LateralLevelBias;
+    float StructureLevelBias;
     float VerticalTurnBias;
     float SharedBias;
     float ReplaceBias;
+    int32_t SharedReach;
     float ElevationBias;
     int32_t ElevationCap;
     float BlockedBias;
@@ -96717,7 +96757,6 @@ struct FStairConfig {
     float m_stairBaseSpeed;
     float m_bounceAnimationRange;
     bool m_allowCarts;
-    float m_entryCooldown;
     float m_rightHandTravelOffset;
     float traversalCostUpward;
     float traversalCostDownward;
@@ -96731,8 +96770,6 @@ struct FStairData {
     FVector bottomCellPassPoint;
     FIntVector bottomCellLanding;
     TArray<FStairAgentState> travellingAgents;
-    TArray<FStairAgentState> pendingAscendingAgents;
-    TArray<FStairAgentState> pendingDescendingAgents;
 };
 
 class UStairs : public UActorComponent {
@@ -97450,6 +97487,8 @@ struct FTrackBuilderGraphConfig {
     float CurveRightBias;
     float CurveDistanceBias;
     float SharedTrackBias;
+    float LateralBias;
+    float StructureLevelBias;
     float ElevationBias;
     int32_t ElevationCap;
     float BlockedBias;
@@ -97477,6 +97516,9 @@ struct FTrackedWorkplaceRecipe {
 struct FTradeBreakdown {
     TArray<FInvoiceRow> fees;
     int32_t totalCost;
+};
+
+class UTradeModifierInputsHint : public UArcoWidgetBase {
 };
 
 struct FTradePartnerInfo {
@@ -107969,7 +108011,10 @@ enum class EInputIconButton {
     Key_numpad9 = 129,
     Key_LeftCtrl = 130,
     Key_RightCtrl = 131,
-    EInputIconButton_MAX = 132,
+    Analog_Right_Vertical = 132,
+    Analog_Right_Horizontal = 133,
+    Mouse_ScrollVertical = 134,
+    EInputIconButton_MAX = 135,
 };
 
 enum class EInteractionType {
@@ -109626,11 +109671,17 @@ class UModAPI : public UObject {
     void SetTaxGoodsOverride(UObject* WorldContext, TArray<FName> goods);
     void SetTaxOverrideValues(UObject* WorldContext, TMap<FName, int32_t> Values);
     void SetWhiskerNamePool(TArray<FString> Names);
+    FName SpawnNpcShip(UObject* WorldContext, FString faction, FName shipType, FVector simLocation, FString DisplayName);
     bool WriteDataTableValue(UObject* WorldContext, FName datatableName, FName rowId, FName ColumnName, FString valueStringified);
     bool WriteModSaveData(UObject* WorldContext, FString modId, FString Key, FString Value);
 };
 
 struct FModApiState {
+};
+
+class UModLayoutLibrary : public UBlueprintFunctionLibrary {
+
+    static FString DescribeUnversionedLayouts(const TArray<FString>& ObjectPaths);
 };
 
 class UModManager : public UObject {
@@ -109974,6 +110025,11 @@ struct FNaviUiResult {
 class UNaviWidgetProxy : public UNaviUi {
     UWidget* Target;
     bool isTooltipStop;
+
+    static bool CanPressAsAccept(UWidget* Control);
+    static UWidget* FindWidgetInOwner(UWidget* From, FName Name);
+    static UWidget* FindWidgetInside(UWidget* UserWidget, FName Name);
+    static bool PressAsAccept(UWidget* Control);
 };
 
 struct FNavigationPlan {

@@ -277,6 +277,14 @@ UFUNCTION(BlueprintCallable, meta = (WorldContext = "worldContext"), Category = 
 UFUNCTION(BlueprintCallable, meta = (WorldContext = "worldContext"), Category = "ModAPI")
     bool QueueMailNotif(class UObject *worldContext, FName title, FName text, FName iconKey);
 
+// Spawns an NPC ship on the naval map. faction is any faction except "player"; shipType is a ship prototype name,
+// or empty for the faction's default. simLocation is in nautical sim coordinates (Z is ignored).
+// An empty displayName picks a random name for the faction. Only spawns: the faction's normal AI then runs the ship.
+// Returns the ship's unique name, or None when no colony is running, the ship type is unknown or the faction has no
+// island with a dock. Not recorded in the replay.
+UFUNCTION(BlueprintCallable, meta = (WorldContext = "worldContext"), Category = "ModAPI")
+    FName SpawnNpcShip(class UObject *worldContext, FString faction, FName shipType, FVector simLocation, FString displayName);
+
 // Replaces the tax goods list: the resources the tax ship's payment screen offers, auto-export can send to the tax ship,
 // and a tax payment accepts. Names are resource row keys. Replaces the whole vanilla list (including later unlocks).
 // Pass an empty array to clear it and restore the vanilla list. Unknown resources are skipped with a modlog.txt line;
@@ -429,6 +437,70 @@ Each row is one candidate crate. The ship's choices are the qualifying rows in t
   - The rolled count is a random integer from `minCount` up to and including that highest count (if the highest count is below `minCount`, it yields `minCount`).
 - **Winter**: if the ship arrives in winter, the cost is multiplied by the `SystemTunes` row `winterSupplyCostMultiplier` (counts are unaffected). The cost is truncated to a whole number after adding the base and again after the winter multiplier.
 - **RNG order**: counts are rolled in row order on the dock's random stream, so reordering rows (or a population change that adds or drops a row) changes the counts of rows after it.
+
+</details>
+
+<details>
+<summary><span style="font-size: 1.5em">Transport buildings (ModTraversable)</span><hr></summary>
+
+`ModTraversable` is a component you add to a building Blueprint (C++ class `UModTraversable`), to move whiskers in a way of your own such as a helicopter or a gondola. It gives the building one-way links that whiskers path through, and hands you each whisker that takes one. What carries them, how many fit and who waits is up to your mod.
+
+Add the component itself, or make a Blueprint subclass of it. A building can have only one transport component: do not add this next to a jump pad, raft dock, station or elevator.
+
+```cpp
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FModTraversableAgentEntered, APrototype_Agent *, agent, FIntVector, toCell);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FModTraversableAgentRemoved, APrototype_Agent *, agent);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FModTraversableSimTick, float, deltaSeconds);
+
+// One link.
+struct FModTraversal {
+    // The cell of this building where whiskers get on. Must be a door cell.
+    FIntVector fromCell;
+    // The cell where they get off, anywhere on the map. Must be a cell whiskers can stand on.
+    // A two-way link is one link on each building.
+    FIntVector toCell;
+    // How long the trip takes, waiting included, from 0 to 100000. Whiskers take the link when it beats walking.
+    float costSeconds;
+};
+
+// Replaces every link out of this building. An empty array closes it. Setting the same links again does nothing.
+UFUNCTION(BlueprintCallable)
+    void SetTraversals(const TArray<FModTraversal> &traversals);
+
+// Lets a held whisker go at a cell. At its toCell its trip goes on; at any other cell it plans a new path.
+// If whiskers cannot stand on the cell, it goes back to the cell where it got on.
+UFUNCTION(BlueprintCallable)
+    void ReleaseAgent(class APrototype_Agent *agent, FIntVector cell);
+
+// Moves a held whisker, in world units. Call it from OnSimTick to show the ride.
+UFUNCTION(BlueprintCallable)
+    void SetHeldAgentTransform(class APrototype_Agent *agent, FVector position, FRotator rotation);
+
+// The whiskers that entered and are not released yet, in the order they entered.
+UFUNCTION(BlueprintCallable)
+    TArray<class APrototype_Agent *> GetHeldAgents() const;
+
+// A whisker got on. It stands still until you release it, and you may release it right here.
+UPROPERTY(BlueprintAssignable)
+    FModTraversableAgentEntered OnAgentEntered;
+
+// The game took a held whisker back: picked up, deleted, sent off for the night, or the building was removed.
+// Not called for your own ReleaseAgent.
+UPROPERTY(BlueprintAssignable)
+    FModTraversableAgentRemoved OnAgentRemoved;
+
+// Called every simulation step, at game speed and not while paused. Run timers here, not in Event Tick.
+UPROPERTY(BlueprintAssignable)
+    FModTraversableSimTick OnSimTick;
+```
+
+- **Cells:** a cell is 50 x 50 x 50 world units. The cell of a world position is `X = Floor(x / 50)`, `Y = Floor(y / 50)`, `Z = Round(z / 50)`. A building's actor location is its `(0,0,0)` cell.
+- **Footprint:** set it in the class defaults under `prefabInfo`, as the raft dock does. The door cell has `TRAVERSIBLE_PASS` ticked in its pathability flags, the boundary on the door's side set to `TRAVEL_SYSTEM_ENTER` and the other three to `BLOCKED`. Every other cell has no flags and all four boundaries `BLOCKED`.
+- **Cost:** `costSeconds` is in seconds of a whisker's time at normal game speed. Walking one cell of log path costs 0.6 and one cell of bare ground 0.8, so a link over 100 cells of log path is used below about 59. Set it to what a ride usually takes, average wait included, and change it only when that has really changed.
+- **Capacity:** the game has no queue for these links, so every whisker that takes one enters at once. Keep the ones that have to wait in a list of your own, and raise `costSeconds` by the wait so that others walk.
+- **Saving:** the game saves the links, the held whiskers and where they were in the ride. It does not save your variables, so store ride progress with `WriteModSaveData` and resume from `onLoadingFinished` with `GetHeldAgents`. `OnAgentEntered` is not called again for whiskers held when the save was made.
+
+The game's `ModdingInstructions.txt` has the full guide, with how to work out a cost and a worked example of two linked buildings.
 
 </details>
 
